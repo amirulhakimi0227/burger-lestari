@@ -11,13 +11,19 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Sambungan ke Railway MySQL (menyokong MYSQL_URL atau pemboleh ubah berasingan)
 const dbUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
 const pool = dbUrl
-  ? mysql.createPool(dbUrl)
+  ? mysql.createPool({
+      uri: dbUrl,
+      allowPublicKeyRetrieval: true,
+      waitForConnections: true,
+      connectionLimit: 10
+    })
   : mysql.createPool({
       host: process.env.MYSQLHOST || 'localhost',
       user: process.env.MYSQLUSER || 'root',
       password: process.env.MYSQLPASSWORD || '',
       database: process.env.MYSQLDATABASE || 'railway',
       port: Number(process.env.MYSQLPORT) || 3306,
+      allowPublicKeyRetrieval: true,
       waitForConnections: true,
       connectionLimit: 10
     });
