@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Burger Lestari | Burger Daging Segar Bakar Arang #1</title>
+  <meta name="description" content="Nikmati burger daging segar tempatan, roti brioche lembut, dan sos rahsia buatan sendiri dari Burger Lestari. Pesan sekarang untuk penghantaran pantas!" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            charcoal: '#121110',
+            surface: '#1C1A18',
+            flame: '#F59E0B',
+            ember: '#EA580C',
+            lestari: '#16A34A',
+            cream: '#FFFBEB',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #121110;
+      color: #F5F5F4;
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 70% 40%, rgba(234, 88, 12, 0.25), rgba(18, 17, 16, 0) 60%);
+    }
+    .glass-nav {
+      background: rgba(18, 17, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #121110; }
+    ::-webkit-scrollbar-thumb { background: #3F3A36; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-flame selection:text-charcoal pb-20 md:pb-0">
+
+  <!-- STORE STATUS NOTICE BANNER (MAIN DASHBOARD) -->
+  <div id="store-status-banner" class="bg-lestari/20 border-b border-lestari/40 text-green-300 text-xs sm:text-sm font-bold text-center py-2.5 px-4 flex items-center justify-center gap-2">
+    <span id="store-status-dot" class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
+    <span id="store-status-text">Memuatkan status kedai...</span>
+  </div>
+
+  <!-- STICKY NAVIGATION -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-flame to-ember flex items-center justify-center text-charcoal font-display font-black text-xl shadow-lg shadow-ember/20 group-hover:scale-105 transition">
+            BL
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-xl tracking-tight text-white block leading-none">
+              BURGER <span class="text-flame">LESTARI</span>
+            </span>
+            <span class="text-[11px] text-lestari font-semibold tracking-wider uppercase">Segar • Padu • Halal</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-stone-300">
+          <a href="#menu" class="hover:text-flame transition">Menu</a>
+          <a href="#promo" class="hover:text-flame transition">Promo RM10</a>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-3">
+          <button onclick="toggleCart()" class="relative inline-flex items-center gap-2 bg-surface hover:bg-stone-800 border border-white/10 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition">
+            <span>🛒</span>
+            <span class="hidden sm:inline">Troli</span>
+            <span id="nav-cart-count" class="bg-flame text-charcoal text-xs font-black px-2 py-0.5 rounded-full">0</span>
+          </button>
+
+          <a href="#menu" class="hidden md:inline-flex items-center bg-flame hover:bg-amber-400 text-charcoal font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-flame/20 transition">
+            Pesan Sekarang
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-surface border border-white/10 text-stone-200 hover:text-flame" aria-label="Buka Menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-surface border-t border-white/10 px-4 pt-3 pb-5 space-y-2">
+      <a href="#menu" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-stone-200 hover:bg-white/5 font-medium">Menu Burger</a>
+      <a href="#promo" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-stone-200 hover:bg-white/5 font-medium">Promo 3 Burger RM10</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden hero-glow pt-10 pb-16 md:pt-16 md:pb-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        
+        <!-- Left Copywriting -->
+        <div class="lg:col-span-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 bg-lestari/15 border border-lestari/30 text-green-400 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full mb-5">
+            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+            100% Daging Segar Tempatan • Dibakar Panas Bila Dipesan
+          </div>
+
+          <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.08] tracking-tight mb-5">
+            Gigitan Pertama Terus <span class="text-transparent bg-clip-text bg-gradient-to-r from-flame to-ember">Meleleh & Padu.</span>
+          </h1>
+
+          <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+            Lupakan burger kering dan sejuk. Di <strong class="text-white">Burger Lestari</strong>, setiap patty daging <em>smash</em> diperap segar, diapit roti brioche mentega lembut, dan disiram Sos Lestari rahsia buatan sendiri.
+          </p>
+
+          <!-- Primary & Secondary CTA -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
+            <a href="#menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-flame to-ember hover:brightness-110 text-charcoal font-extrabold text-base px-7 py-4 rounded-xl shadow-xl shadow-ember/25 transition transform hover:-translate-y-0.5">
+              Pesan Sekarang 🔥
+            </a>
+            <a href="#promo" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface hover:bg-stone-800 border border-white/15 text-white font-semibold text-base px-7 py-4 rounded-xl transition">
+              Promo 3 Burger Biasa RM10
+            </a>
+          </div>
+
+          <!-- Trust Proof Bar -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-md mx-auto lg:mx-0 text-left">
+            <div>
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-flame">4.9/5 ⭐</p>
+              <p class="text-xs text-stone-400">1,200+ Ulasan</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-white">15 Minit</p>
+              <p class="text-xs text-stone-400">Siap Panas-Panas</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-green-400">100%</p>
+              <p class="text-xs text-stone-400">Halal & Segar</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/60 bg-surface">
+            <img 
+              src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85" 
+              alt="Promosi 3 Burger Biasa RM10 Burger Lestari" 
+              class="w-full h-[340px] sm:h-[440px] lg:h-[500px] object-cover"
+            />
+            <!-- Floating Bestseller Card -->
+            <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 bg-charcoal/90 backdrop-blur-md border border-white/15 p-4 rounded-2xl flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-flame">Paling Laris 🔥</span>
+                <h3 class="font-display font-bold text-white text-base">Promosi 3 Burger Biasa</h3>
+                <p class="text-xs text-stone-300">3x Burger Biasa (Ayam / Daging)</p>
+              </div>
+              <div class="text-right">
+                <p class="font-display font-black text-lg text-flame">RM10.00</p>
+                <button onclick="openItemModal(19)" class="mt-1 bg-flame hover:bg-amber-400 text-charcoal text-xs font-extrabold px-3 py-1.5 rounded-lg transition">
+                  + Tambah
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MENU SECTION -->
+  <section id="menu" class="py-16 md:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-flame font-bold text-xs uppercase tracking-widest">Menu Pilihan</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">
+            Pilih Burger Kegemaran Anda
+          </h2>
+          <p class="text-stone-400 text-sm sm:text-base mt-2">Klik "+ Tambah ke Troli" untuk ubah suai bahan (buang sayur/bawang, tambah sos) dan pesan via WhatsApp.</p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex flex-wrap gap-2" id="category-tabs">
+          <button onclick="filterMenu('all')" data-cat="all" class="cat-btn bg-flame text-charcoal font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition">Semua</button>
+          <button onclick="filterMenu('ayam')" data-cat="ayam" class="cat-btn bg-surface text-stone-300 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition">Burger Ayam</button>
+          <button onclick="filterMenu('daging')" data-cat="daging" class="cat-btn bg-surface text-stone-300 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition">Burger Daging</button>
+          <button onclick="filterMenu('benjo')" data-cat="benjo" class="cat-btn bg-surface text-stone-300 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition">Burger Benjo</button>
+          <button onclick="filterMenu('promosi')" data-cat="promosi" class="cat-btn bg-surface text-stone-300 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition">Promosi RM10</button>
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center py-12 text-stone-400">Memuatkan menu dari pangkalan data...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMO SECTION -->
+  <section id="promo" class="py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto bg-gradient-to-br from-ember/90 via-amber-600 to-flame rounded-3xl p-6 sm:p-10 lg:p-12 text-charcoal relative overflow-hidden shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        <div class="lg:col-span-7">
+          <span class="inline-block bg-charcoal text-flame text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+            🔥 Promosi Istimewa Burger Lestari
+          </span>
+          <h2 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl leading-tight mb-3">
+            Promosi 3 Burger Biasa Hanya RM10!
+          </h2>
+          <p class="text-charcoal/85 font-medium text-base sm:text-lg mb-6 max-w-xl">
+            Dapatkan <strong>3x Burger Biasa (Ayam Biasa / Daging Biasa)</strong> pada harga jimat! Sesuai untuk makan beramai-ramai bersama keluarga atau kawan. Pilih gabungan Ayam atau Daging mengikut citarasa anda.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 mb-6">
+            <div>
+              <span class="text-sm line-through font-bold opacity-70 block">Harga Asal RM10.50</span>
+              <span class="font-display font-black text-4xl">RM10.00</span>
+            </div>
+          </div>
+
+          <button onclick="openItemModal(19)" class="w-full sm:w-auto bg-charcoal hover:bg-stone-900 text-flame font-extrabold text-base px-8 py-4 rounded-xl shadow-xl transition transform hover:-translate-y-0.5">
+            Tuntut Promo 3 Burger RM10 Sekarang →
+          </button>
+        </div>
+
+        <div class="lg:col-span-5">
+          <img 
+            src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85" 
+            alt="Promosi 3 Burger Biasa RM10 Burger Lestari" 
+            class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-2xl border-4 border-charcoal/20"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-black border-t border-white/10 py-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-extrabold text-white text-lg">BURGER <span class="text-flame">LESTARI</span></span>
+        <span>•</span>
+        <span>© 2026 Hak Cipta Terpelihara.</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#menu" class="hover:text-flame transition">Menu</a>
+        <a href="#promo" class="hover:text-flame transition">Promo RM10</a>
+        <button onclick="openAdminLogin()" class="text-stone-600 hover:text-flame transition text-xs font-semibold">⚙️ Admin</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY MOBILE BOTTOM BAR -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-charcoal/95 backdrop-blur-md border-t border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+    <div>
+      <p class="text-[11px] text-stone-400 uppercase font-semibold">Jumlah Troli</p>
+      <p id="mobile-bar-total" class="font-display font-black text-lg text-flame leading-none">RM0.00</p>
+    </div>
+    <button onclick="toggleCart()" class="bg-gradient-to-r from-flame to-ember text-charcoal font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg flex items-center gap-2">
+      <span>Lihat Troli</span>
+      <span id="mobile-bar-count" class="bg-charcoal text-flame text-xs font-black px-2 py-0.5 rounded-full">0</span>
+    </button>
+  </div>
+
+  <!-- UNIFIED ITEM CUSTOMIZATION & EDIT MODAL -->
+  <div id="item-modal-overlay" onclick="closeItemModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-charcoal border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div>
+          <span id="modal-item-badge" class="text-xs font-bold uppercase tracking-wider text-flame">Ubah Suai Menu</span>
+          <h3 id="modal-item-name" class="font-display font-extrabold text-xl text-white mt-0.5 leading-tight">Nama Burger</h3>
+          <p id="modal-item-base-price" class="text-xs text-stone-400 mt-0.5">Harga Asas: RM0.00</p>
+        </div>
+        <button onclick="closeItemModal()" class="p-2 rounded-lg bg-surface hover:bg-stone-800 text-stone-300">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+        <!-- PROMO 3 BURGER PICKER -->
+        <div id="modal-promo-section" class="hidden pb-5 border-b border-white/10">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="font-display font-bold text-base text-white">Pilih Burger Anda</h4>
+            <span id="promo-total-status" class="text-xs font-bold bg-flame/15 text-flame px-2.5 py-1 rounded-full">Pilih 3 (0/3)</span>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-stone-200 font-medium text-sm">Burger Ayam Biasa</span>
+              <div class="flex items-center gap-3.5">
+                <button type="button" onclick="adjustPromoQty('ayam', -1)" class="w-9 h-9 rounded-full border-2 border-stone-500 hover:border-flame hover:text-flame text-white flex items-center justify-center text-lg font-bold transition">−</button>
+                <span id="promo-ayam-count" class="font-display font-extrabold text-lg text-white w-5 text-center">0</span>
+                <button type="button" onclick="adjustPromoQty('ayam', 1)" class="w-9 h-9 rounded-full border-2 border-stone-500 hover:border-flame hover:text-flame text-white flex items-center justify-center text-lg font-bold transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-stone-200 font-medium text-sm">Burger Daging Biasa</span>
+              <div class="flex items-center gap-3.5">
+                <button type="button" onclick="adjustPromoQty('daging', -1)" class="w-9 h-9 rounded-full border-2 border-stone-500 hover:border-flame hover:text-flame text-white flex items-center justify-center text-lg font-bold transition">−</button>
+                <span id="promo-daging-count" class="font-display font-extrabold text-lg text-white w-5 text-center">0</span>
+                <button type="button" onclick="adjustPromoQty('daging', 1)" class="w-9 h-9 rounded-full border-2 border-stone-500 hover:border-flame hover:text-flame text-white flex items-center justify-center text-lg font-bold transition">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REMOVE INGREDIENTS SECTION -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-display font-bold text-base text-white">Buang Bahan</h4>
+            <span class="text-[11px] font-semibold bg-surface border border-white/10 text-stone-400 px-2.5 py-1 rounded-full">Pilihan (Optional)</span>
+          </div>
+          <div id="modal-remove-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- EXTRA INGREDIENTS SECTION -->
+        <div class="pt-4 border-t border-white/10">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-display font-bold text-base text-white">Tambah / Extra</h4>
+            <span class="text-[11px] font-semibold bg-surface border border-white/10 text-stone-400 px-2.5 py-1 rounded-full">Pilihan (Optional)</span>
+          </div>
+          <div id="modal-extra-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="p-5 bg-surface/90 border-t border-white/10 space-y-4 shrink-0">
+        <div class="flex items-center justify-center gap-6">
+          <button type="button" onclick="adjustModalQty(-1)" class="w-10 h-10 rounded-full bg-charcoal border border-white/15 hover:border-flame text-white text-xl font-bold flex items-center justify-center transition">−</button>
+          <span id="modal-qty-display" class="font-display font-black text-xl text-white w-8 text-center">1</span>
+          <button type="button" onclick="adjustModalQty(1)" class="w-10 h-10 rounded-full bg-lestari hover:bg-green-500 text-white text-xl font-bold flex items-center justify-center transition">+</button>
+        </div>
+
+        <button id="modal-confirm-btn" onclick="confirmItemModal()" class="w-full bg-flame disabled:bg-stone-700 disabled:text-stone-400 disabled:cursor-not-allowed hover:bg-amber-400 text-charcoal font-extrabold py-3.5 rounded-xl transition">
+          Tambah ke Troli • RM0.00
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER CART DRAWER & WHATSAPP CHECKOUT -->
+  <div id="cart-overlay" onclick="toggleCart()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 transition-opacity"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-charcoal border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="font-display font-bold text-xl text-white">Troli Pesanan Anda</h3>
+        <p id="free-delivery-msg" class="text-xs text-stone-400 mt-0.5">Tambah RM35.00 untuk penghantaran percuma!</p>
+      </div>
+      <button onclick="toggleCart()" class="p-2 rounded-lg bg-surface hover:bg-stone-800 text-stone-300">✕</button>
+    </div>
+
+    <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div class="p-5 border-t border-white/10 bg-surface/80 space-y-3">
+      <div class="flex justify-between text-sm text-stone-300">
+        <span>Subtotal</span>
+        <span id="cart-subtotal" class="font-bold text-white">RM0.00</span>
+      </div>
+      <div class="flex justify-between text-base font-extrabold text-white pb-2 border-b border-white/10">
+        <span>Anggaran Jumlah</span>
+        <span id="cart-total" class="text-flame text-xl">RM0.00</span>
+      </div>
+
+      <input id="cust-name" type="text" placeholder="Nama Anda (Contoh: Fitriyah Amanina)" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-flame" />
+      
+      <div>
+        <select id="cust-method" onchange="handleMethodChange()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame"></select>
+        <p id="delivery-time-note" class="text-[11px] text-amber-400 mt-1.5 hidden"></p>
+      </div>
+
+      <!-- Pickup 24H Time Selector -->
+      <div id="pickup-time-container" class="bg-charcoal border border-white/15 rounded-xl p-3">
+        <label class="block text-xs font-bold text-stone-300 mb-2">⏰ Masa Ambil / Pickup (Format 24 Jam)</label>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="pickup-hour" class="bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-flame"></select>
+          <select id="pickup-minute" class="bg-surface border border-white/15 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-flame"></select>
+        </div>
+      </div>
+
+      <!-- Block Selector -->
+      <div id="block-container" class="hidden">
+        <select id="cust-block" class="w-full bg-charcoal border border-flame/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame">
+          <option value="">-- Pilih Blok Penghantaran --</option>
+          <option value="Kasturi">Blok Kasturi</option>
+          <option value="Lembah">Blok Lembah</option>
+          <option value="Srikandi">Blok Srikandi</option>
+          <option value="Bukit Putera">Blok Bukit Putera</option>
+          <option value="Tuah">Blok Tuah</option>
+        </select>
+      </div>
+
+      <button id="checkout-wa-btn" onclick="checkoutWhatsApp()" class="w-full bg-lestari hover:bg-green-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-lestari/25 transition flex items-center justify-center gap-2">
+        <span>💬 Hantar Pesanan ke WhatsApp</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="admin-login-overlay" onclick="closeAdminLogin()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-charcoal border border-white/15 rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-extrabold text-xl text-white">🔐 Log Masuk Admin</h3>
+        <button onclick="closeAdminLogin()" class="text-stone-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-stone-400 mb-4">Masukkan PIN Admin untuk mengurus menu dan status kedai Burger Lestari secara live.</p>
+      <input id="admin-pin-input" type="password" inputmode="numeric" placeholder="Masukkan PIN (Asal: 1234)" class="w-full bg-surface border border-white/15 rounded-xl px-4 py-3 text-sm text-white text-center tracking-widest mb-4 focus:outline-none focus:border-flame" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+      <button onclick="verifyAdminPin()" class="w-full bg-flame hover:bg-amber-400 text-charcoal font-extrabold py-3 rounded-xl transition">
+        Masuk Dashboard Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD FULLSCREEN MODAL -->
+  <div id="admin-dashboard-overlay" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-5xl mx-auto bg-charcoal border border-white/15 rounded-3xl overflow-hidden shadow-2xl my-4">
+      <div class="p-5 sm:p-6 bg-surface border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-flame">Panel Kawalan Peniaga (Live MySQL)</span>
+          <h2 class="font-display font-extrabold text-2xl text-white">Admin Dashboard Burger Lestari</h2>
+        </div>
+        <button onclick="closeAdminDashboard()" class="bg-white/10 hover:bg-white/20 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition">
+          ← Kembali ke Website
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-8">
+        <!-- 1. STORE STATUS & SETTINGS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-4">
+            <h3 class="font-display font-bold text-lg text-white">🏪 Status Operasi Kedai</h3>
+            <div class="flex items-center justify-between bg-charcoal p-4 rounded-xl border border-white/10">
+              <div>
+                <p class="font-bold text-white text-sm">Status Semasa</p>
+                <p id="admin-status-label" class="text-xs font-bold text-green-400 mt-0.5">KEDAI DIBUKA</p>
+              </div>
+              <button id="admin-toggle-store-btn" onclick="toggleStoreStatus()" class="px-5 py-2.5 rounded-xl font-extrabold text-sm transition">
+                Tutup Kedai
+              </button>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-400 mb-1.5">Notis Ketika Kedai Tutup</label>
+              <input id="admin-closed-msg" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+          </div>
+
+          <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-3.5">
+            <h3 class="font-display font-bold text-lg text-white">⚙️ Tetapan Sistem</h3>
+            <div>
+              <label class="block text-xs font-semibold text-stone-400 mb-1">Nombor WhatsApp (Format 601xxxx)</label>
+              <input id="admin-wa-input" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-400 mb-1">Mod Penghantaran (Delivery)</label>
+              <select id="admin-delivery-mode" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame">
+                <option value="auto">Automatik (Waktu Malam 19:00 - 05:00 sahaja)</option>
+                <option value="force_on">Sentiasa Buka Delivery (Ujian / Khas)</option>
+                <option value="force_off">Tutup Delivery Sementara (Pickup Sahaja)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-400 mb-1">Tukar PIN Admin</label>
+              <input id="admin-new-pin" type="text" placeholder="Biarkan kosong jika tidak mahu tukar" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <button onclick="saveAdminSettings()" class="w-full bg-lestari hover:bg-green-500 text-white font-bold text-sm py-2.5 rounded-xl transition">
+              💾 Simpan Tetapan ke Database
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. ADD / EDIT MENU FORM -->
+        <div class="bg-surface border border-white/10 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="admin-form-title" class="font-display font-bold text-lg text-white">➕ Tambah Menu Baru</h3>
+            <button id="admin-cancel-edit-btn" onclick="resetAdminMenuForm()" class="hidden text-xs font-bold text-stone-400 hover:text-white">Batal Edit</button>
+          </div>
+          <input type="hidden" id="admin-menu-id" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <input id="admin-menu-name" type="text" placeholder="Nama Menu (cth: Ayam Crispy)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame" />
+            <select id="admin-menu-cat" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame">
+              <option value="ayam">Burger Ayam</option>
+              <option value="daging">Burger Daging</option>
+              <option value="benjo">Burger Benjo</option>
+              <option value="promosi">Promosi RM10</option>
+            </select>
+            <input id="admin-menu-price" type="number" step="0.10" placeholder="Harga RM (cth: 5.50)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame" />
+            <input id="admin-menu-badge" type="text" placeholder="Badge (cth: 🔥 Baru)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame" />
+            <input id="admin-menu-img" type="text" placeholder="URL Gambar (pilihan)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame sm:col-span-2" />
+            <input id="admin-menu-desc" type="text" placeholder="Deskripsi ringkas menu..." class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame sm:col-span-2 lg:col-span-3" />
+          </div>
+          <button onclick="saveAdminMenu()" class="mt-4 bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm px-6 py-3 rounded-xl transition">
+            Simpan Menu
+          </button>
+        </div>
+
+        <!-- 3. MENU LIST -->
+        <div class="bg-surface border border-white/10 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="font-display font-bold text-lg text-white">📋 Senarai Menu Semasa</h3>
+            <button onclick="resetAllDefaultData()" class="text-xs font-bold text-red-400 hover:text-red-300 border border-red-500/30 px-3 py-1.5 rounded-lg">
+              ↺ Reset Menu Asal
+            </button>
+          </div>
+          <div id="admin-menu-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 right-4 z-50 bg-lestari text-white text-sm font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-[-20px] opacity-0 pointer-events-none transition duration-300">
+    ✅ Ditambah ke troli!
+  </div>
+
+  <!-- JAVASCRIPT ENGINE (API CONNECTED) -->
+  <script>
+    const removeOptionsList = [
+      { id: "no_sayur", label: "Tiada Sayur" },
+      { id: "no_bawang", label: "Tiada Bawang" },
+      { id: "no_sos_cili", label: "Tiada Sos Cili" },
+      { id: "no_mayo", label: "Tiada Mayonis" },
+      { id: "no_blackpepper", label: "Tiada Sos Blackpepper" }
+    ];
+
+    const extraOptionsList = [
+      { id: "extra_sos", label: "Sos Lebih", price: 0.00 },
+      { id: "extra_sayur", label: "Extra Sayur", price: 0.00 },
+      { id: "add_cheese", label: "Tambah Cheese", price: 1.50 },
+      { id: "add_telur", label: "Tambah Telur", price: 1.50 }
+    ];
+
+    // LIVE STATE FROM API
+    let settings = {
+      whatsapp: "60139361325",
+      isOpen: true,
+      closedMessage: "MAAF, KEDAI SEDANG DITUTUP • Pesanan ditutup buat sementara waktu",
+      deliveryMode: "auto"
+    };
+    let menuItems = [];
+    let cart = [];
+    let currentCategory = 'all';
+    let adminSessionPin = "";
+
+    // MODAL STATE
+    let activeModalItemId = null;
+    let editingCartIndex = null;
+    let modalQty = 1;
+    let promoAyam = 0;
+    let promoDaging = 0;
+    let selectedRemoves = [];
+    let selectedExtras = [];
+
+    // FETCH LIVE DATA FROM MYSQL BACKEND
+    async function loadDataFromAPI() {
+      try {
+        const res = await fetch('/api/data');
+        if (!res.ok) throw new Error('Ralat rangkaian');
+        const data = await res.json();
+        settings = data.settings;
+        menuItems = data.menuItems;
+        applyStoreStatusUI();
+        renderMenu();
+        updateDeliveryAvailability();
+        if (!document.getElementById('admin-dashboard-overlay').classList.contains('hidden')) {
+          updateAdminStatusWidget();
+          renderAdminMenuList();
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('store-status-text').textContent = "Ralat sambungan ke pelayan. Sila muat semula halaman.";
+      }
+    }
+
+    // STORE STATUS BANNER UI
+    function applyStoreStatusUI() {
+      const banner = document.getElementById('store-status-banner');
+      const dot = document.getElementById('store-status-dot');
+      const text = document.getElementById('store-status-text');
+      const waBtn = document.getElementById('checkout-wa-btn');
+
+      if (settings.isOpen) {
+        banner.className = "bg-lestari/20 border-b border-lestari/40 text-green-300 text-xs sm:text-sm font-bold text-center py-2.5 px-4 flex items-center justify-center gap-2";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse";
+        text.textContent = "KEDAI DIBUKA SEKARANG • Sedia Menerima Pesanan";
+        waBtn.disabled = false;
+        waBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        waBtn.innerHTML = `<span>💬 Hantar Pesanan ke WhatsApp</span>`;
+      } else {
+        banner.className = "bg-red-600/25 border-b border-red-500/50 text-red-300 text-xs sm:text-sm font-bold text-center py-2.5 px-4 flex items-center justify-center gap-2";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        text.textContent = settings.closedMessage || "MAAF, KEDAI SEDANG DITUTUP";
+        waBtn.disabled = true;
+        waBtn.classList.add("opacity-50", "cursor-not-allowed");
+        waBtn.innerHTML = `<span>🔴 Kedai Sedang Ditutup</span>`;
+      }
+    }
+
+    // RENDER MENU CARDS
+    function renderMenu(filter = currentCategory) {
+      currentCategory = filter;
+      const grid = document.getElementById('menu-grid');
+      const filtered = filter === 'all' ? menuItems : menuItems.filter(item => item.category === filter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-400">Tiada menu dalam kategori ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isSoldOut = item.available === false;
+        return `
+        <div class="bg-surface border border-white/10 rounded-2xl overflow-hidden flex flex-col justify-between ${isSoldOut ? 'opacity-60' : 'hover:border-flame/50'} transition group">
+          <div>
+            <div class="relative h-52 overflow-hidden bg-stone-900">
+              <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover ${isSoldOut ? 'grayscale' : 'group-hover:scale-105'} transition duration-500" loading="lazy" />
+              <span class="absolute top-3 left-3 bg-charcoal/90 backdrop-blur-sm ${isSoldOut ? 'text-red-400' : 'text-flame'} text-xs font-extrabold px-3 py-1 rounded-full border border-white/10">
+                ${isSoldOut ? '❌ HABIS STOK' : item.badge}
+              </span>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg text-white leading-snug">${item.name}</h3>
+                <span class="font-display font-black text-lg text-flame shrink-0">RM${Number(item.price).toFixed(2)}</span>
+              </div>
+              <p class="text-stone-400 text-sm leading-relaxed">${item.desc}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <button ${isSoldOut ? 'disabled' : `onclick="openItemModal(${item.id})"`} class="w-full ${isSoldOut ? 'bg-stone-800 text-stone-500 cursor-not-allowed' : 'bg-white/10 hover:bg-flame hover:text-charcoal text-white'} font-bold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2">
+              <span>${isSoldOut ? 'Tidak Tersedia' : (item.id === 19 ? '+ Pilih Ayam / Daging' : '+ Tambah ke Troli')}</span>
+            </button>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function filterMenu(category) {
+      renderMenu(category);
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.className = "cat-btn bg-flame text-charcoal font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition";
+        } else {
+          btn.className = "cat-btn bg-surface text-stone-300 hover:text-white border border-white/10 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition";
+        }
+      });
+    }
+
+    // UNIFIED ITEM CUSTOMIZATION MODAL
+    function openItemModal(itemId, cartIndex = null) {
+      if (!settings.isOpen && cartIndex === null) {
+        showToast("Maaf, kedai sedang ditutup buat sementara waktu.");
+        return;
+      }
+
+      const item = menuItems.find(m => m.id === itemId);
+      if (!item) return;
+
+      activeModalItemId = itemId;
+      editingCartIndex = cartIndex;
+
+      if (cartIndex !== null && cart[cartIndex]) {
+        const existing = cart[cartIndex];
+        modalQty = existing.qty;
+        promoAyam = existing.promoAyam || 0;
+        promoDaging = existing.promoDaging || 0;
+        selectedRemoves = [...(existing.removes || [])];
+        selectedExtras = [...(existing.extras || [])];
+      } else {
+        modalQty = 1;
+        promoAyam = 0;
+        promoDaging = 0;
+        selectedRemoves = [];
+        selectedExtras = [];
+      }
+
+      document.getElementById('modal-item-badge').textContent = cartIndex !== null ? "✏️ Edit Item Troli" : item.badge;
+      document.getElementById('modal-item-name').textContent = item.name;
+      document.getElementById('modal-item-base-price').textContent = `Harga Asas: RM${Number(item.price).toFixed(2)}`;
+
+      const promoSec = document.getElementById('modal-promo-section');
+      if (item.id === 19) promoSec.classList.remove('hidden');
+      else promoSec.classList.add('hidden');
+
+      renderModalCheckboxes();
+      updateItemModalUI();
+      document.getElementById('item-modal-overlay').classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('item-modal-overlay').classList.add('hidden');
+    }
+
+    function renderModalCheckboxes() {
+      document.getElementById('modal-remove-list').innerHTML = removeOptionsList.map(opt => `
+        <label class="flex items-center justify-between bg-surface/60 hover:bg-surface border border-white/10 px-4 py-3 rounded-xl cursor-pointer transition">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${selectedRemoves.includes(opt.id) ? 'checked' : ''} onchange="toggleRemoveOption('${opt.id}')" class="w-5 h-5 rounded accent-amber-500 cursor-pointer" />
+            <span class="text-sm text-stone-200 font-medium">${opt.label}</span>
+          </div>
+          <span class="text-xs text-stone-500">Percuma</span>
+        </label>
+      `).join('');
+
+      document.getElementById('modal-extra-list').innerHTML = extraOptionsList.map(opt => `
+        <label class="flex items-center justify-between bg-surface/60 hover:bg-surface border border-white/10 px-4 py-3 rounded-xl cursor-pointer transition">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${selectedExtras.includes(opt.id) ? 'checked' : ''} onchange="toggleExtraOption('${opt.id}')" class="w-5 h-5 rounded accent-amber-500 cursor-pointer" />
+            <span class="text-sm text-stone-200 font-medium">${opt.label}</span>
+          </div>
+          <span class="text-xs font-bold ${opt.price > 0 ? 'text-flame' : 'text-stone-500'}">${opt.price > 0 ? `+RM${opt.price.toFixed(2)}` : 'Percuma'}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleRemoveOption(id) {
+      selectedRemoves = selectedRemoves.includes(id) ? selectedRemoves.filter(x => x !== id) : [...selectedRemoves, id];
+      updateItemModalUI();
+    }
+
+    function toggleExtraOption(id) {
+      selectedExtras = selectedExtras.includes(id) ? selectedExtras.filter(x => x !== id) : [...selectedExtras, id];
+      updateItemModalUI();
+    }
+
+    function adjustPromoQty(type, delta) {
+      const total = promoAyam + promoDaging;
+      if (delta > 0 && total >= 3) return;
+      if (type === 'ayam' && promoAyam + delta >= 0) promoAyam += delta;
+      if (type === 'daging' && promoDaging + delta >= 0) promoDaging += delta;
+      updateItemModalUI();
+    }
+
+    function adjustModalQty(delta) {
+      if (modalQty + delta < 1) return;
+      modalQty += delta;
+      updateItemModalUI();
+    }
+
+    function calculateModalUnitPrice(item) {
+      const extrasCost = selectedExtras.reduce((sum, exId) => {
+        const found = extraOptionsList.find(e => e.id === exId);
+        return sum + (found ? found.price : 0);
+      }, 0);
+      return Number(item.price) + extrasCost;
+    }
+
+    function updateItemModalUI() {
+      const item = menuItems.find(m => m.id === activeModalItemId);
+      if (!item) return;
+
+      document.getElementById('modal-qty-display').textContent = modalQty;
+      const unitPrice = calculateModalUnitPrice(item);
+      const totalPrice = unitPrice * modalQty;
+      const btn = document.getElementById('modal-confirm-btn');
+
+      if (item.id === 19) {
+        const promoTotal = promoAyam + promoDaging;
+        document.getElementById('promo-ayam-count').textContent = promoAyam;
+        document.getElementById('promo-daging-count').textContent = promoDaging;
+        document.getElementById('promo-total-status').textContent = `Pilih 3 (${promoTotal}/3)`;
+
+        if (promoTotal !== 3) {
+          btn.disabled = true;
+          btn.textContent = `Pilih ${3 - promoTotal} Lagi Burger`;
+          return;
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = `${editingCartIndex !== null ? 'Simpan Perubahan' : 'Tambah ke Troli'} • RM${totalPrice.toFixed(2)}`;
+    }
+
+    function confirmItemModal() {
+      const item = menuItems.find(m => m.id === activeModalItemId);
+      if (!item || (item.id === 19 && promoAyam + promoDaging !== 3)) return;
+
+      const unitPrice = calculateModalUnitPrice(item);
+      let displayName = item.name;
+      if (item.id === 19) {
+        const parts = [];
+        if (promoAyam > 0) parts.push(`${promoAyam}x Ayam`);
+        if (promoDaging > 0) parts.push(`${promoDaging}x Daging`);
+        displayName = `${item.name} (${parts.join(', ')})`;
+      }
+
+      const cartObj = {
+        id: item.id,
+        name: displayName,
+        img: item.img,
+        unitPrice,
+        qty: modalQty,
+        promoAyam: item.id === 19 ? promoAyam : 0,
+        promoDaging: item.id === 19 ? promoDaging : 0,
+        removes: [...selectedRemoves],
+        extras: [...selectedExtras],
+        removeLabels: selectedRemoves.map(id => removeOptionsList.find(r => r.id === id)?.label).filter(Boolean),
+        extraLabels: selectedExtras.map(id => extraOptionsList.find(e => e.id === id)?.label).filter(Boolean)
+      };
+
+      if (editingCartIndex !== null) {
+        cart[editingCartIndex] = cartObj;
+        showToast("Pilihan item telah dikemas kini!");
+      } else {
+        cart.push(cartObj);
+        showToast(`"${displayName}" ditambah ke troli!`);
+      }
+
+      updateCartUI();
+      closeItemModal();
+    }
+
+    // CART OPERATIONS
+    function changeCartQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
+
+      document.getElementById('nav-cart-count').textContent = totalItems;
+      document.getElementById('mobile-bar-count').textContent = totalItems;
+      document.getElementById('mobile-bar-total').textContent = `RM${subtotal.toFixed(2)}`;
+      document.getElementById('cart-subtotal').textContent = `RM${subtotal.toFixed(2)}`;
+      document.getElementById('cart-total').textContent = `RM${subtotal.toFixed(2)}`;
+
+      const freeMsg = document.getElementById('free-delivery-msg');
+      if (subtotal >= 35) {
+        freeMsg.innerHTML = `<span class="text-green-400 font-semibold">🎉 Tahniah! Anda layak Penghantaran PERCUMA.</span>`;
+      } else {
+        freeMsg.textContent = `Tambah RM${(35 - subtotal).toFixed(2)} lagi untuk penghantaran percuma!`;
+      }
+
+      const list = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-12 text-stone-500">
+            <p class="text-4xl mb-3">🍔</p>
+            <p class="font-semibold text-stone-300">Troli anda masih kosong</p>
+            <p class="text-xs mt-1">Pilih burger kegemaran anda dari menu!</p>
+          </div>`;
+      } else {
+        list.innerHTML = cart.map((item, idx) => {
+          const notes = [];
+          if (item.removeLabels?.length) notes.push(`Buang: ${item.removeLabels.join(', ')}`);
+          if (item.extraLabels?.length) notes.push(`Tambah: ${item.extraLabels.join(', ')}`);
+          return `
+          <div class="bg-surface border border-white/10 p-3.5 rounded-xl space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <img src="${item.img}" alt="${item.name}" class="w-14 h-14 rounded-lg object-cover shrink-0" />
+                <div>
+                  <h4 class="font-bold text-white text-sm leading-tight">${item.name}</h4>
+                  ${notes.length ? `<p class="text-[11px] text-stone-400 mt-1 leading-snug">${notes.join(' • ')}</p>` : ''}
+                  <p class="text-flame font-bold text-xs mt-1.5">RM${(item.unitPrice * item.qty).toFixed(2)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 bg-charcoal rounded-lg p-1 border border-white/10 shrink-0">
+                <button onclick="changeCartQty(${idx}, -1)" class="w-7 h-7 rounded bg-surface hover:bg-stone-700 text-white font-bold">−</button>
+                <span class="text-sm font-bold text-white w-5 text-center">${item.qty}</span>
+                <button onclick="changeCartQty(${idx}, 1)" class="w-7 h-7 rounded bg-flame text-charcoal font-bold">+</button>
+              </div>
+            </div>
+            <div class="flex justify-end border-t border-white/5 pt-2">
+              <button onclick="openItemModal(${item.id}, ${idx})" class="text-xs font-bold text-flame hover:text-amber-300 flex items-center gap-1 transition">
+                <span>✏️ Edit Menu / Bahan</span>
+              </button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function initPickupTime24H() {
+      const hourSel = document.getElementById('pickup-hour');
+      const minSel = document.getElementById('pickup-minute');
+      hourSel.innerHTML = Array.from({ length: 24 }, (_, h) => {
+        const hh = String(h).padStart(2, '0');
+        return `<option value="${hh}">Jam ${hh}:00</option>`;
+      }).join('');
+      minSel.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+        const mm = String(idx * 5).padStart(2, '0');
+        return `<option value="${mm}">Minit :${mm}</option>`;
+      }).join('');
+      const now = new Date(Date.now() + 15 * 60000);
+      hourSel.value = String(now.getHours()).padStart(2, '0');
+      minSel.value = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, '0');
+    }
+
+    function updateDeliveryAvailability() {
+      const hour = new Date().getHours();
+      let allowDelivery = (hour >= 19 || hour < 5);
+      if (settings.deliveryMode === 'force_on') allowDelivery = true;
+      if (settings.deliveryMode === 'force_off') allowDelivery = false;
+
+      const methodSelect = document.getElementById('cust-method');
+      const timeNote = document.getElementById('delivery-time-note');
+      const currentVal = methodSelect.value;
+
+      if (allowDelivery) {
+        methodSelect.innerHTML = `
+          <option value="Ambil Sendiri (Self Pick-up)">🛍️ Ambil Sendiri (Self Pick-up)</option>
+          <option value="Penghantaran (Delivery)">🛵 Penghantaran (Delivery - Waktu Malam)</option>`;
+        if (currentVal === "Penghantaran (Delivery)") methodSelect.value = "Penghantaran (Delivery)";
+        timeNote.classList.add('hidden');
+      } else {
+        methodSelect.innerHTML = `<option value="Ambil Sendiri (Self Pick-up)">🛍️ Ambil Sendiri (Self Pick-up)</option>`;
+        timeNote.textContent = "ℹ️ Pilihan Penghantaran (Delivery) hanya tersedia pada waktu malam (19:00 ke atas).";
+        timeNote.classList.remove('hidden');
+      }
+      handleMethodChange();
+    }
+
+    function handleMethodChange() {
+      const isDelivery = document.getElementById('cust-method').value === "Penghantaran (Delivery)";
+      document.getElementById('block-container').classList.toggle('hidden', !isDelivery);
+      document.getElementById('pickup-time-container').classList.toggle('hidden', isDelivery);
+    }
+
+    function checkoutWhatsApp() {
+      if (!settings.isOpen) return alert("Maaf, kedai sedang ditutup buat sementara waktu.");
+      if (cart.length === 0) return alert("Sila pilih sekurang-kurangnya satu menu sebelum membuat pesanan.");
+
+      const name = document.getElementById('cust-name').value.trim() || "Pelanggan Burger Lestari";
+      const method = document.getElementById('cust-method').value;
+      const block = document.getElementById('cust-block').value;
+      const pickupTime24H = `${document.getElementById('pickup-hour').value}:${document.getElementById('pickup-minute').value}`;
+      const total = cart.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
+
+      if (method === "Penghantaran (Delivery)" && !block) {
+        return alert("Sila pilih blok penghantaran anda dahulu.");
+      }
+
+      let message = `Halo *Burger Lestari*! 🍔 Saya ingin membuat pesanan:%0A%0A`;
+      cart.forEach((item, idx) => {
+        message += `${idx + 1}. *${encodeURIComponent(item.name)}* (x${item.qty}) - RM${(item.unitPrice * item.qty).toFixed(2)}%0A`;
+        if (item.removeLabels?.length) message += `   - Buang: ${encodeURIComponent(item.removeLabels.join(', '))}%0A`;
+        if (item.extraLabels?.length) message += `   - Tambah: ${encodeURIComponent(item.extraLabels.join(', '))}%0A`;
+      });
+
+      message += `%0A*Anggaran Jumlah:* RM${total.toFixed(2)}`;
+      if (total >= 35) message += ` (Layak Free Delivery! 🎉)`;
+      message += `%0A%0A*Nama:* ${encodeURIComponent(name)}`;
+      message += `%0A*Kaedah:* ${encodeURIComponent(method)}`;
+      if (method === "Penghantaran (Delivery)") message += `%0A*Blok:* ${encodeURIComponent(block)}`;
+      else message += `%0A*Masa Pickup (24H):* ${encodeURIComponent(pickupTime24H)}`;
+
+      window.open(`https://wa.me/${settings.whatsapp}?text=${message}`, '_blank');
+    }
+
+    function toggleCart() {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-overlay');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      if (isClosed) {
+        updateDeliveryAvailability();
+        drawer.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = `✅ ${msg}`;
+      toast.classList.remove('opacity-0', 'translate-y-[-20px]');
+      setTimeout(() => toast.classList.add('opacity-0', 'translate-y-[-20px]'), 2200);
+    }
+
+    // ================= ADMIN DASHBOARD (API CALLS) =================
+    function openAdminLogin() {
+      document.getElementById('admin-pin-input').value = "";
+      document.getElementById('admin-login-overlay').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    }
+
+    function closeAdminLogin() {
+      document.getElementById('admin-login-overlay').classList.add('hidden');
+    }
+
+    async function verifyAdminPin() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: entered })
+      });
+      if (res.ok) {
+        adminSessionPin = entered;
+        closeAdminLogin();
+        openAdminDashboard();
+      } else {
+        alert("PIN Admin salah! Sila cuba lagi.");
+      }
+    }
+
+    function openAdminDashboard() {
+      document.getElementById('admin-closed-msg').value = settings.closedMessage;
+      document.getElementById('admin-wa-input').value = settings.whatsapp;
+      document.getElementById('admin-delivery-mode').value = settings.deliveryMode;
+      document.getElementById('admin-new-pin').value = "";
+      updateAdminStatusWidget();
+      renderAdminMenuList();
+      document.getElementById('admin-dashboard-overlay').classList.remove('hidden');
+    }
+
+    function closeAdminDashboard() {
+      document.getElementById('admin-dashboard-overlay').classList.add('hidden');
+      if (window.location.hash === "#admin") history.replaceState(null, "", window.location.pathname);
+    }
+
+    function updateAdminStatusWidget() {
+      const label = document.getElementById('admin-status-label');
+      const btn = document.getElementById('admin-toggle-store-btn');
+      if (settings.isOpen) {
+        label.textContent = "🟢 KEDAI DIBUKA";
+        label.className = "text-xs font-bold text-green-400 mt-0.5";
+        btn.textContent = "Tutup Kedai";
+        btn.className = "bg-red-600 hover:bg-red-500 text-white px-5 py-2.5 rounded-xl font-extrabold text-sm transition";
+      } else {
+        label.textContent = "🔴 KEDAI DITUTUP";
+        label.className = "text-xs font-bold text-red-400 mt-0.5";
+        btn.textContent = "Buka Kedai";
+        btn.className = "bg-lestari hover:bg-green-500 text-white px-5 py-2.5 rounded-xl font-extrabold text-sm transition";
+      }
+    }
+
+    async function toggleStoreStatus() {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify({
+          isOpen: !settings.isOpen,
+          closedMessage: document.getElementById('admin-closed-msg').value.trim()
+        })
+      });
+      if (res.ok) {
+        await loadDataFromAPI();
+        showToast(settings.isOpen ? "Kedai kini DIBUKA (Live)!" : "Kedai kini DITUTUP (Live)!");
+      }
+    }
+
+    async function saveAdminSettings() {
+      const newPin = document.getElementById('admin-new-pin').value.trim();
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify({
+          whatsapp: document.getElementById('admin-wa-input').value.trim(),
+          closedMessage: document.getElementById('admin-closed-msg').value.trim(),
+          deliveryMode: document.getElementById('admin-delivery-mode').value,
+          newPin
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.pinChanged) adminSessionPin = newPin;
+        document.getElementById('admin-new-pin').value = "";
+        await loadDataFromAPI();
+        showToast("Tetapan berjaya disimpan ke MySQL!");
+      }
+    }
+
+    function renderAdminMenuList() {
+      document.getElementById('admin-menu-list').innerHTML = menuItems.map(item => `
+        <div class="bg-charcoal border border-white/10 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="${item.img}" alt="${item.name}" class="w-12 h-12 rounded-lg object-cover" />
+            <div>
+              <p class="font-bold text-white text-sm">${item.name} <span class="text-flame">• RM${Number(item.price).toFixed(2)}</span></p>
+              <p class="text-[11px] text-stone-400 uppercase">${item.category} • ${item.available === false ? '<span class="text-red-400">HABIS</span>' : '<span class="text-green-400">TERSEDIA</span>'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleMenuStock(${item.id}, ${!item.available})" class="text-xs font-bold px-3 py-1.5 rounded-lg ${item.available === false ? 'bg-lestari/20 text-green-400' : 'bg-amber-500/20 text-amber-400'}">
+              ${item.available === false ? 'Set Tersedia' : 'Set Habis'}
+            </button>
+            <button onclick="editAdminMenu(${item.id})" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">Edit</button>
+            ${item.id !== 19 ? `<button onclick="deleteAdminMenu(${item.id})" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/40 text-red-400">Padam</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleMenuStock(id, newStatus) {
+      const res = await fetch(`/api/admin/menu/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify({ available: newStatus })
+      });
+      if (res.ok) await loadDataFromAPI();
+    }
+
+    function editAdminMenu(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (!item) return;
+      document.getElementById('admin-form-title').textContent = `✏️ Edit Menu: ${item.name}`;
+      document.getElementById('admin-cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('admin-menu-id').value = item.id;
+      document.getElementById('admin-menu-name').value = item.name;
+      document.getElementById('admin-menu-cat').value = item.category;
+      document.getElementById('admin-menu-price').value = item.price;
+      document.getElementById('admin-menu-badge').value = item.badge;
+      document.getElementById('admin-menu-img').value = item.img;
+      document.getElementById('admin-menu-desc').value = item.desc;
+    }
+
+    function resetAdminMenuForm() {
+      document.getElementById('admin-form-title').textContent = "➕ Tambah Menu Baru";
+      document.getElementById('admin-cancel-edit-btn').classList.add('hidden');
+      document.getElementById('admin-menu-id').value = "";
+      document.getElementById('admin-menu-name').value = "";
+      document.getElementById('admin-menu-cat').value = "ayam";
+      document.getElementById('admin-menu-price').value = "";
+      document.getElementById('admin-menu-badge').value = "";
+      document.getElementById('admin-menu-img').value = "";
+      document.getElementById('admin-menu-desc').value = "";
+    }
+
+    async function saveAdminMenu() {
+      const idVal = document.getElementById('admin-menu-id').value;
+      const payload = {
+        name: document.getElementById('admin-menu-name').value.trim(),
+        category: document.getElementById('admin-menu-cat').value,
+        price: parseFloat(document.getElementById('admin-menu-price').value),
+        badge: document.getElementById('admin-menu-badge').value.trim() || "🍔 Menu Lestari",
+        img: document.getElementById('admin-menu-img').value.trim() || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+        desc: document.getElementById('admin-menu-desc').value.trim() || "Burger segar buatan Burger Lestari."
+      };
+
+      if (!payload.name || isNaN(payload.price) || payload.price <= 0) {
+        return alert("Sila masukkan nama menu dan harga yang sah.");
+      }
+
+      const url = idVal ? `/api/admin/menu/${idVal}` : '/api/admin/menu';
+      const method = idVal ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        resetAdminMenuForm();
+        await loadDataFromAPI();
+        showToast("Menu berjaya disimpan ke MySQL!");
+      }
+    }
+
+    async function deleteAdminMenu(id) {
+      if (!confirm("Anda pasti mahu memadam menu ini?")) return;
+      const res = await fetch(`/api/admin/menu/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pin': adminSessionPin }
+      });
+      if (res.ok) {
+        await loadDataFromAPI();
+        showToast("Menu telah dipadam.");
+      }
+    }
+
+    async function resetAllDefaultData() {
+      if (!confirm("Reset semua menu & tetapan kembali kepada asal?")) return;
+      const res = await fetch('/api/admin/reset', {
+        method: 'POST',
+        headers: { 'x-admin-pin': adminSessionPin }
+      });
+      if (res.ok) {
+        adminSessionPin = "1234";
+        await loadDataFromAPI();
+        showToast("Data asal telah dipulihkan.");
+      }
+    }
+
+    // INIT
+    initPickupTime24H();
+    updateCartUI();
+    loadDataFromAPI();
+
+    if (window.location.hash === "#admin") openAdminLogin();
+  </script>
+</body>
+</html>

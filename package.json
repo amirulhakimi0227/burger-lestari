@@ -1,0 +1,13 @@
+{
+  "name": "burger-lestari",
+  "version": "1.0.0",
+  "description": "Burger Lestari Web App with Express API & MySQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "mysql2": "^3.11.4"
+  }
+}
