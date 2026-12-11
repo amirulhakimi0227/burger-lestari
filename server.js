@@ -8,25 +8,36 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Sambungan ke Railway MySQL (menyokong MYSQL_URL atau pemboleh ubah berasingan)
+// Sambungan ke Railway MySQL (pecahkan URL supaya allowPublicKeyRetrieval berfungsi)
 const dbUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
-const pool = dbUrl
-  ? mysql.createPool({
-      uri: dbUrl,
-      allowPublicKeyRetrieval: true,
-      waitForConnections: true,
-      connectionLimit: 10
-    })
-  : mysql.createPool({
-      host: process.env.MYSQLHOST || 'localhost',
-      user: process.env.MYSQLUSER || 'root',
-      password: process.env.MYSQLPASSWORD || '',
-      database: process.env.MYSQLDATABASE || 'railway',
-      port: Number(process.env.MYSQLPORT) || 3306,
-      allowPublicKeyRetrieval: true,
-      waitForConnections: true,
-      connectionLimit: 10
-    });
+let dbConfig;
+
+if (dbUrl) {
+  const parsed = new URL(dbUrl);
+  dbConfig = {
+    host: parsed.hostname,
+    port: Number(parsed.port) || 3306,
+    user: decodeURIComponent(parsed.username),
+    password: decodeURIComponent(parsed.password),
+    database: parsed.pathname.replace(/^\//, ''),
+    allowPublicKeyRetrieval: true,
+    waitForConnections: true,
+    connectionLimit: 10
+  };
+} else {
+  dbConfig = {
+    host: process.env.MYSQLHOST || 'localhost',
+    user: process.env.MYSQLUSER || 'root',
+    password: process.env.MYSQLPASSWORD || '',
+    database: process.env.MYSQLDATABASE || 'railway',
+    port: Number(process.env.MYSQLPORT) || 3306,
+    allowPublicKeyRetrieval: true,
+    waitForConnections: true,
+    connectionLimit: 10
+  };
+}
+
+const pool = mysql.createPool(dbConfig);
 
 // Data Asal (Default)
 const defaultSettings = {
@@ -262,7 +273,7 @@ app.get('*', (req, res) => {
 // Mulakan pelayan selepas database siap
 initDatabase()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`Burger Lestari berjalan di port ${PORT} (MySQL disambungkan)`);
     });
   })
