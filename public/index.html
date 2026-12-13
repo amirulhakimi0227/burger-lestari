@@ -7,18 +7,17 @@
   <meta name="description" content="Nikmati burger daging segar tempatan, roti brioche lembut, dan sos rahsia buatan sendiri dari Burger Lestari. Pesan sekarang untuk penghantaran pantas!" />
   
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
 
-  <!-- QR Decoder (zxing-wasm + jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
-  <script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <!-- QR Decoder (jsQR tempatan dari pelayan) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
+  <script src="/vendor/jsQR.js"></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js)"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js](https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js)"></script>
   
   <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -171,7 +170,7 @@
         <div class="lg:col-span-6 relative">
           <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/60 bg-surface">
             <img 
-              src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85" 
+              src="[https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85](https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85)" 
               alt="Promosi 3 Burger Biasa RM10 Burger Lestari" 
               class="w-full h-[340px] sm:h-[440px] lg:h-[500px] object-cover"
             />
@@ -254,7 +253,7 @@
 
         <div class="lg:col-span-5">
           <img 
-            src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85" 
+            src="[https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85](https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85)" 
             alt="Promosi 3 Burger Biasa RM10 Burger Lestari" 
             class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-2xl border-4 border-charcoal/20"
           />
@@ -690,7 +689,7 @@
             
             <!-- UPLOAD GAMBAR DARI PERANTI -->
             <div class="sm:col-span-2 bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
-              <img id="admin-menu-img-preview" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Pratonton Gambar" class="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0" />
+              <img id="admin-menu-img-preview" src="[https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80)" alt="Pratonton Gambar" class="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0" />
               <div class="flex-1 min-w-0">
                 <label for="admin-menu-img-file" class="block text-[11px] font-semibold text-stone-400 mb-1">Gambar Menu (Muat Naik dari Peranti)</label>
                 <input id="admin-menu-img-file" type="file" accept="image/*" onchange="handleAdminImageUpload(event)" class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-flame file:text-charcoal hover:file:bg-amber-400 cursor-pointer" />
@@ -726,7 +725,7 @@
 
   <!-- JAVASCRIPT ENGINE (API CONNECTED) -->
   <script>
-    const DEFAULT_BURGER_IMG = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+    const DEFAULT_BURGER_IMG = "[https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80)";
     const BLOCK_NAMES = ["Kasturi", "Lembah", "Srikandi", "Bukit Putera", "Tuah", "Jebat"];
 
     const removeOptionsList = [
@@ -884,10 +883,10 @@
         }
         return canvas.toDataURL('image/png');
       }
-      return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=${encodeURIComponent(text)}`;
+      return `[https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=$](https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=$){encodeURIComponent(text)}`;
     }
 
-    // Helper: Dekod terus dari canvas (BarcodeDetector + zxing-wasm + jsQR)
+    // Helper: Dekod terus dari canvas di browser (BarcodeDetector + jsQR tempatan)
     async function tryDecodeCanvas(canvas) {
       const w = canvas.width;
       const h = canvas.height;
@@ -904,19 +903,6 @@
         } catch (e) {}
       }
 
-      if (window.ZXingWASM && typeof window.ZXingWASM.readBarcodes === 'function') {
-        try {
-          const results = await window.ZXingWASM.readBarcodes(imgData, {
-            formats: ['QRCode'],
-            tryHarder: true,
-            maxNumberOfSymbols: 1
-          });
-          if (results && results.length > 0 && results[0].text) {
-            return results[0].text.trim();
-          }
-        } catch (e) {}
-      }
-
       if (window.jsQR) {
         const jRes = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
         if (jRes && jRes.data) return jRes.data.trim();
@@ -925,7 +911,135 @@
       return null;
     }
 
-    // Helper: Bina canvas hitam-putih bersih + bingkai putih (quiet zone)
+    function findLargestSegment(counts, maxGap, minLen) {
+      let best = null;
+      let start = -1;
+      let lastNonZero = -1;
+      let sum = 0;
+
+      for (let i = 0; i < counts.length; i++) {
+        if (counts[i] >= 3) {
+          if (start === -1) start = i;
+          lastNonZero = i;
+          sum += counts[i];
+        } else if (start !== -1 && (i - lastNonZero) > maxGap) {
+          const len = lastNonZero - start + 1;
+          if (len >= minLen && (!best || sum > best.sum)) {
+            best = { start, end: lastNonZero, sum };
+          }
+          start = -1;
+          lastNonZero = -1;
+          sum = 0;
+        }
+      }
+      if (start !== -1) {
+        const len = lastNonZero - start + 1;
+        if (len >= minLen && (!best || sum > best.sum)) {
+          best = { start, end: lastNonZero, sum };
+        }
+      }
+      return best;
+    }
+
+    function findLargestPinkBox(mask, sw, sh) {
+      const rowCounts = new Int32Array(sh);
+      for (let y = 0; y < sh; y++) {
+        const row = y * sw;
+        let c = 0;
+        for (let x = 0; x < sw; x++) if (mask[row + x]) c++;
+        rowCounts[y] = c;
+      }
+
+      const vSeg = findLargestSegment(rowCounts, Math.max(10, Math.round(sh * 0.015)), 40);
+      if (!vSeg) return null;
+
+      const colCounts = new Int32Array(sw);
+      for (let y = vSeg.start; y <= vSeg.end; y++) {
+        const row = y * sw;
+        for (let x = 0; x < sw; x++) if (mask[row + x]) colCounts[x]++;
+      }
+
+      const hSeg = findLargestSegment(colCounts, Math.max(10, Math.round(sw * 0.015)), 40);
+      if (!hSeg) return null;
+
+      return { minX: hSeg.start, maxX: hSeg.end, minY: vSeg.start, maxY: vSeg.end };
+    }
+
+    function stripOuterPinkFrame(mask, sw, minX, minY, maxX, maxY) {
+      const bw = maxX - minX + 1;
+      const bh = maxY - minY + 1;
+      const my1 = minY + Math.round(bh * 0.15);
+      const my2 = maxY - Math.round(bh * 0.15);
+      const mSpanY = Math.max(1, my2 - my1 + 1);
+
+      let ix1 = minX;
+      let sawLeft = false;
+      const leftLimit = minX + Math.round(bw * 0.22);
+      for (let x = minX; x <= leftLimit; x++) {
+        let c = 0;
+        for (let y = my1; y <= my2; y++) if (mask[y * sw + x]) c++;
+        const dens = c / mSpanY;
+        if (dens > 0.65) sawLeft = true;
+        else if (sawLeft && dens < 0.05) { ix1 = x; break; }
+      }
+
+      let ix2 = maxX;
+      let sawRight = false;
+      const rightLimit = maxX - Math.round(bw * 0.22);
+      for (let x = maxX; x >= rightLimit; x--) {
+        let c = 0;
+        for (let y = my1; y <= my2; y++) if (mask[y * sw + x]) c++;
+        const dens = c / mSpanY;
+        if (dens > 0.65) sawRight = true;
+        else if (sawRight && dens < 0.05) { ix2 = x; break; }
+      }
+
+      const innerW = Math.max(1, ix2 - ix1 + 1);
+      const mx1 = ix1 + Math.round(innerW * 0.15);
+      const mx2 = ix2 - Math.round(innerW * 0.15);
+      const mSpanX = Math.max(1, mx2 - mx1 + 1);
+
+      let iy1 = minY;
+      let sawTop = false;
+      const topLimit = minY + Math.round(bh * 0.22);
+      for (let y = minY; y <= topLimit; y++) {
+        let c = 0;
+        const row = y * sw;
+        for (let x = mx1; x <= mx2; x++) if (mask[row + x]) c++;
+        const dens = c / mSpanX;
+        if (dens > 0.65) sawTop = true;
+        else if (sawTop && dens < 0.05) { iy1 = y; break; }
+      }
+
+      let iy2 = maxY;
+      let sawBottom = false;
+      const bottomLimit = maxY - Math.round(bh * 0.36);
+      for (let y = maxY; y >= bottomLimit; y--) {
+        let c = 0;
+        const row = y * sw;
+        for (let x = mx1; x <= mx2; x++) if (mask[row + x]) c++;
+        const dens = c / mSpanX;
+        if (dens > 0.50) sawBottom = true;
+        else if (sawBottom && dens < 0.05) { iy2 = y; break; }
+      }
+
+      let qx1 = ix2, qx2 = ix1, qy1 = iy2, qy2 = iy1;
+      for (let y = iy1; y <= iy2; y++) {
+        const row = y * sw;
+        for (let x = ix1; x <= ix2; x++) {
+          if (mask[row + x]) {
+            if (x < qx1) qx1 = x;
+            if (x > qx2) qx2 = x;
+            if (y < qy1) qy1 = y;
+            if (y > qy2) qy2 = y;
+          }
+        }
+      }
+
+      if (qx2 - qx1 < 30 || qy2 - qy1 < 30) return null;
+      return { x1: qx1, y1: qy1, x2: qx2, y2: qy2 };
+    }
+
     function buildCroppedMaskCanvas(mask, sw, x1, y1, x2, y2) {
       const cw = x2 - x1 + 1;
       const ch = y2 - y1 + 1;
@@ -962,60 +1076,7 @@
       return finalCanvas;
     }
 
-    // Helper: Buang bingkai pink luar (poster TNG / MAE)
-    function stripOuterPinkFrame(mask, sw, minX, minY, maxX, maxY) {
-      const bh = maxY - minY + 1;
-      let ix1 = minX;
-      while (ix1 < maxX - 30) {
-        let count = 0;
-        for (let y = minY; y <= maxY; y++) if (mask[y * sw + ix1]) count++;
-        if (count / bh > 0.65) ix1++;
-        else break;
-      }
-
-      let ix2 = maxX;
-      while (ix2 > ix1 + 30) {
-        let count = 0;
-        for (let y = minY; y <= maxY; y++) if (mask[y * sw + ix2]) count++;
-        if (count / bh > 0.65) ix2--;
-        else break;
-      }
-
-      const innerW = ix2 - ix1 + 1;
-      let iy1 = minY;
-      while (iy1 < maxY - 30) {
-        let count = 0;
-        for (let x = ix1; x <= ix2; x++) if (mask[iy1 * sw + x]) count++;
-        if (count / innerW > 0.65) iy1++;
-        else break;
-      }
-
-      let iy2 = maxY;
-      while (iy2 > iy1 + 30) {
-        let count = 0;
-        for (let x = ix1; x <= ix2; x++) if (mask[iy2 * sw + x]) count++;
-        if (count / innerW > 0.50) iy2--;
-        else break;
-      }
-
-      let qx1 = ix2, qx2 = ix1, qy1 = iy2, qy2 = iy1;
-      for (let y = iy1; y <= iy2; y++) {
-        const row = y * sw;
-        for (let x = ix1; x <= ix2; x++) {
-          if (mask[row + x]) {
-            if (x < qx1) qx1 = x;
-            if (x > qx2) qx2 = x;
-            if (y < qy1) qy1 = y;
-            if (y > qy2) qy2 = y;
-          }
-        }
-      }
-
-      if (qx2 - qx1 < 30 || qy2 - qy1 < 30) return null;
-      return { x1: qx1, y1: qy1, x2: qx2, y2: qy2 };
-    }
-
-    // Dekoder QR Pintar (Penapis Pink Ketat + zxing-wasm + Sandaran Pelayan /api/admin/decode-qr)
+    // Dekoder QR Pintar (Kelompok Pink Terbesar + Buang Bingkai + Pelayan Tempatan Jimp/ZXing/jsQR)
     async function decodeQrFromImage(img) {
       const maxDim = 1200;
       let sw = img.width, sh = img.height;
@@ -1033,14 +1094,12 @@
       srcCtx.drawImage(img, 0, 0, sw, sh);
       const sd = srcCtx.getImageData(0, 0, sw, sh).data;
 
-      const serverCandidates = [];
-
-      // 1. Gambar asal berbingkai putih
+      // 1. Gambar asal berbingkai putih + penapis saluran hijau (untuk QR rapat)
       const pad = 48;
       const origPadCanvas = document.createElement('canvas');
       origPadCanvas.width = sw + pad * 2;
       origPadCanvas.height = sh + pad * 2;
-      const opCtx = origPadCanvas.getContext('2d');
+      const opCtx = origPadCanvas.getContext('2d', { willReadFrequently: true });
       opCtx.fillStyle = '#ffffff';
       opCtx.fillRect(0, 0, origPadCanvas.width, origPadCanvas.height);
       opCtx.drawImage(srcCanvas, pad, pad);
@@ -1048,18 +1107,28 @@
       const origRes = await tryDecodeCanvas(origPadCanvas);
       if (origRes) return origRes;
 
-      // 2. Asingkan warna pink DuitNow dengan tahap ketat supaya ruang putih .jpg tidak bercantum
+      if (window.jsQR) {
+        const opData = opCtx.getImageData(0, 0, origPadCanvas.width, origPadCanvas.height).data;
+        for (const th of [165, 130, 195]) {
+          const bw = new Uint8ClampedArray(opData.length);
+          for (let i = 0; i < opData.length; i += 4) {
+            const v = opData[i + 1] < th ? 0 : 255;
+            bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
+          }
+          const gRes = jsQR(bw, origPadCanvas.width, origPadCanvas.height, { inversionAttempts: 'dontInvert' });
+          if (gRes && gRes.data) return gRes.data.trim();
+        }
+      }
+
+      // 2. Pengasingan kelompok warna pink terbesar (abaikan logo TNG/Maybank & teks)
       const pinkProfiles = [
-        { minR: 140, diff: 110, maxG: 125 },
-        { minR: 135, diff: 85,  maxG: 145 },
-        { minR: 125, diff: 60,  maxG: 160 }
+        { minR: 135, diff: 100, maxG: 135 },
+        { minR: 125, diff: 70,  maxG: 155 },
+        { minR: 145, diff: 125, maxG: 115 }
       ];
 
       for (const prof of pinkProfiles) {
         const mask = new Uint8Array(sw * sh);
-        const rowCounts = new Int32Array(sh);
-        const colCounts = new Int32Array(sw);
-
         for (let y = 0; y < sh; y++) {
           const row = y * sw;
           for (let x = 0; x < sw; x++) {
@@ -1067,53 +1136,35 @@
             const r = sd[i], g = sd[i + 1];
             if (r > prof.minR && (r - g) > prof.diff && g < prof.maxG) {
               mask[row + x] = 1;
-              rowCounts[y]++;
-              colCounts[x]++;
             }
           }
         }
 
-        let minX = sw, maxX = -1, minY = sh, maxY = -1;
-        for (let y = 0; y < sh; y++) {
-          if (rowCounts[y] >= 3) {
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-        for (let x = 0; x < sw; x++) {
-          if (colCounts[x] >= 3) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-          }
+        const box = findLargestPinkBox(mask, sw, sh);
+        if (!box) continue;
+
+        const cFull = buildCroppedMaskCanvas(mask, sw, box.minX, box.minY, box.maxX, box.maxY);
+        if (cFull) {
+          const res = await tryDecodeCanvas(cFull);
+          if (res) return res;
         }
 
-        if (maxX - minX > 50 && maxY - minY > 50) {
-          const cFull = buildCroppedMaskCanvas(mask, sw, minX, minY, maxX, maxY);
-          if (cFull) {
-            const res = await tryDecodeCanvas(cFull);
+        const inner = stripOuterPinkFrame(mask, sw, box.minX, box.minY, box.maxX, box.maxY);
+        if (inner) {
+          const cInner = buildCroppedMaskCanvas(mask, sw, inner.x1, inner.y1, inner.x2, inner.y2);
+          if (cInner) {
+            const res = await tryDecodeCanvas(cInner);
             if (res) return res;
-            if (serverCandidates.length < 2) serverCandidates.push(cFull.toDataURL('image/png'));
-          }
-
-          const inner = stripOuterPinkFrame(mask, sw, minX, minY, maxX, maxY);
-          if (inner) {
-            const cInner = buildCroppedMaskCanvas(mask, sw, inner.x1, inner.y1, inner.x2, inner.y2);
-            if (cInner) {
-              const res = await tryDecodeCanvas(cInner);
-              if (res) return res;
-              if (serverCandidates.length < 3) serverCandidates.push(cInner.toDataURL('image/png'));
-            }
           }
         }
       }
 
-      // 3. Sandaran pelayan (/api/admin/decode-qr) jika browser masih gagal baca
-      serverCandidates.push(origPadCanvas.toDataURL('image/jpeg', 0.92));
+      // 3. Dekod tempatan di pelayan (/api/admin/decode-qr menggunakan Jimp + jsQR + @zxing/library)
       try {
         const res = await fetch('/api/admin/decode-qr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
-          body: JSON.stringify({ images: serverCandidates })
+          body: JSON.stringify({ image: srcCanvas.toDataURL('image/png') })
         });
         if (res.ok) {
           const json = await res.json();
@@ -1610,7 +1661,7 @@
 
       // Tunai (terus ke WhatsApp)
       const msg = buildWhatsAppMessage();
-      window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+      window.open(`[https://wa.me/$](https://wa.me/$){settings.whatsapp}?text=${msg}`, '_blank');
     }
 
     async function openQrPaymentModal() {
@@ -1708,7 +1759,7 @@
 
         const msg = buildWhatsAppMessage(receiptUrl);
         closeQrPaymentModal();
-        window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+        window.open(`[https://wa.me/$](https://wa.me/$){settings.whatsapp}?text=${msg}`, '_blank');
       } catch (err) {
         console.error(err);
         alert("Gagal menyimpan resit. Sila cuba lagi.");
@@ -1910,6 +1961,9 @@
           if (decodedData && decodedData.startsWith('000201')) {
             document.getElementById('admin-qr-payload').value = decodedData;
             statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Klik Simpan untuk aktifkan Auto-Lock.";
+          } else if (decodedData) {
+            document.getElementById('admin-qr-payload').value = "";
+            statusEl.textContent = "⚠️ QR dibaca tetapi bukan format DuitNow EMVCo (000201...). Sila guna QR DuitNow (Malaysia National QR).";
           } else {
             document.getElementById('admin-qr-payload').value = "";
             statusEl.textContent = "⚠️ Kod EMVCo gagal dibaca dari gambar ini. Sila imbas QR guna QR Scanner & tampal kod 000201... di bawah.";
