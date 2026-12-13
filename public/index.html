@@ -9,8 +9,8 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- QR Decoder (@zxing/library + jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
-  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <!-- QR Decoder (zxing-wasm + jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
+  <script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -887,13 +887,12 @@
       return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=${encodeURIComponent(text)}`;
     }
 
-    // Helper: Dekod terus dari canvas (BarcodeDetector + jsQR + ZXing Direct Pixel Buffer)
+    // Helper: Dekod terus dari canvas (BarcodeDetector + zxing-wasm + jsQR)
     async function tryDecodeCanvas(canvas) {
       const w = canvas.width;
       const h = canvas.height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const imgData = ctx.getImageData(0, 0, w, h);
-      const d = imgData.data;
 
       if ('BarcodeDetector' in window) {
         try {
@@ -905,45 +904,28 @@
         } catch (e) {}
       }
 
-      if (window.jsQR) {
-        const jRes = jsQR(d, w, h, { inversionAttempts: 'attemptBoth' });
-        if (jRes && jRes.data) return jRes.data.trim();
-      }
-
-      if (window.ZXing && window.ZXing.QRCodeReader && window.ZXing.RGBLuminanceSource) {
+      if (window.ZXingWASM && typeof window.ZXingWASM.readBarcodes === 'function') {
         try {
-          const luminances = new Uint8ClampedArray(w * h);
-          for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-            luminances[p] = (d[i] + 2 * d[i + 1] + d[i + 2]) >> 2;
-          }
-          const hints = new Map();
-          if (window.ZXing.DecodeHintType) {
-            hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
-          }
-          const source = new window.ZXing.RGBLuminanceSource(luminances, w, h);
-          const reader = new window.ZXing.QRCodeReader();
-
-          if (window.ZXing.HybridBinarizer && window.ZXing.BinaryBitmap) {
-            try {
-              const res1 = reader.decode(new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(source)), hints);
-              const t1 = res1 && (typeof res1.getText === 'function' ? res1.getText() : res1.text);
-              if (t1) return t1.trim();
-            } catch (e) {}
-          }
-          if (window.ZXing.GlobalHistogramBinarizer && window.ZXing.BinaryBitmap) {
-            try {
-              const res2 = reader.decode(new window.ZXing.BinaryBitmap(new window.ZXing.GlobalHistogramBinarizer(source)), hints);
-              const t2 = res2 && (typeof res2.getText === 'function' ? res2.getText() : res2.text);
-              if (t2) return t2.trim();
-            } catch (e) {}
+          const results = await window.ZXingWASM.readBarcodes(imgData, {
+            formats: ['QRCode'],
+            tryHarder: true,
+            maxNumberOfSymbols: 1
+          });
+          if (results && results.length > 0 && results[0].text) {
+            return results[0].text.trim();
           }
         } catch (e) {}
+      }
+
+      if (window.jsQR) {
+        const jRes = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+        if (jRes && jRes.data) return jRes.data.trim();
       }
 
       return null;
     }
 
-    // Helper: Bina canvas hitam-putih bersih daripada kawasan mask + bingkai putih (quiet zone)
+    // Helper: Bina canvas hitam-putih bersih + bingkai putih (quiet zone)
     function buildCroppedMaskCanvas(mask, sw, x1, y1, x2, y2) {
       const cw = x2 - x1 + 1;
       const ch = y2 - y1 + 1;
@@ -967,8 +949,7 @@
       }
       rawCtx.putImageData(out, 0, 0);
 
-      // Besarkan sedikit jika QR terlalu kecil supaya tajam, dan tambah bingkai putih
-      const scale = cw < 380 ? Math.ceil(420 / cw) : 1;
+      const scale = cw < 320 ? 2 : 1;
       const pad = 48;
       const finalCanvas = document.createElement('canvas');
       finalCanvas.width = cw * scale + pad * 2;
@@ -981,12 +962,9 @@
       return finalCanvas;
     }
 
-    // Helper: Buang bingkai pink luar (seperti bingkai "MALAYSIA NATIONAL QR" pada poster TNG/MAE)
+    // Helper: Buang bingkai pink luar (poster TNG / MAE)
     function stripOuterPinkFrame(mask, sw, minX, minY, maxX, maxY) {
-      const bw = maxX - minX + 1;
       const bh = maxY - minY + 1;
-
-      // 1. Buang bingkai pink di sisi kiri & kanan
       let ix1 = minX;
       while (ix1 < maxX - 30) {
         let count = 0;
@@ -1003,7 +981,6 @@
         else break;
       }
 
-      // 2. Buang bingkai pink di bahagian atas & bar bawah ("MALAYSIA NATIONAL QR")
       const innerW = ix2 - ix1 + 1;
       let iy1 = minY;
       while (iy1 < maxY - 30) {
@@ -1021,7 +998,6 @@
         else break;
       }
 
-      // 3. Rapatkan kotak ke piksel QR sebenar di bahagian dalam
       let qx1 = ix2, qx2 = ix1, qy1 = iy2, qy2 = iy1;
       for (let y = iy1; y <= iy2; y++) {
         const row = y * sw;
@@ -1039,9 +1015,9 @@
       return { x1: qx1, y1: qy1, x2: qx2, y2: qy2 };
     }
 
-    // Dekoder QR Pintar (Pengasingan Pink DuitNow + Auto-Crop Bingkai + Fallback QR Hitam-Putih)
+    // Dekoder QR Pintar (Penapis Pink Ketat + zxing-wasm + Sandaran Pelayan /api/admin/decode-qr)
     async function decodeQrFromImage(img) {
-      const maxDim = 1600;
+      const maxDim = 1200;
       let sw = img.width, sh = img.height;
       if (sw > maxDim || sh > maxDim) {
         if (sw > sh) { sh = Math.round((sh * maxDim) / sw); sw = maxDim; }
@@ -1057,9 +1033,29 @@
       srcCtx.drawImage(img, 0, 0, sw, sh);
       const sd = srcCtx.getImageData(0, 0, sw, sh).data;
 
-      // PASS 1: Asingkan warna pink DuitNow sahaja (logo Maybank, teks hitam & bingkai biru dibuang terus)
-      const rgDiffs = [55, 40, 75, 95];
-      for (const diff of rgDiffs) {
+      const serverCandidates = [];
+
+      // 1. Gambar asal berbingkai putih
+      const pad = 48;
+      const origPadCanvas = document.createElement('canvas');
+      origPadCanvas.width = sw + pad * 2;
+      origPadCanvas.height = sh + pad * 2;
+      const opCtx = origPadCanvas.getContext('2d');
+      opCtx.fillStyle = '#ffffff';
+      opCtx.fillRect(0, 0, origPadCanvas.width, origPadCanvas.height);
+      opCtx.drawImage(srcCanvas, pad, pad);
+
+      const origRes = await tryDecodeCanvas(origPadCanvas);
+      if (origRes) return origRes;
+
+      // 2. Asingkan warna pink DuitNow dengan tahap ketat supaya ruang putih .jpg tidak bercantum
+      const pinkProfiles = [
+        { minR: 140, diff: 110, maxG: 125 },
+        { minR: 135, diff: 85,  maxG: 145 },
+        { minR: 125, diff: 60,  maxG: 160 }
+      ];
+
+      for (const prof of pinkProfiles) {
         const mask = new Uint8Array(sw * sh);
         const rowCounts = new Int32Array(sh);
         const colCounts = new Int32Array(sw);
@@ -1069,7 +1065,7 @@
           for (let x = 0; x < sw; x++) {
             const i = (row + x) * 4;
             const r = sd[i], g = sd[i + 1];
-            if (r > 125 && (r - g) > diff && g < 165) {
+            if (r > prof.minR && (r - g) > prof.diff && g < prof.maxG) {
               mask[row + x] = 1;
               rowCounts[y]++;
               colCounts[x]++;
@@ -1091,58 +1087,39 @@
           }
         }
 
-        if (maxX - minX > 60 && maxY - minY > 60) {
-          // 1A: Kotak pink penuh (terus lepas untuk poster Maybank & QR tanpa bingkai)
+        if (maxX - minX > 50 && maxY - minY > 50) {
           const cFull = buildCroppedMaskCanvas(mask, sw, minX, minY, maxX, maxY);
           if (cFull) {
             const res = await tryDecodeCanvas(cFull);
             if (res) return res;
+            if (serverCandidates.length < 2) serverCandidates.push(cFull.toDataURL('image/png'));
           }
 
-          // 1B: Buang bingkai pink luar & bar "MALAYSIA NATIONAL QR" (terus lepas untuk poster TNG/MAE)
           const inner = stripOuterPinkFrame(mask, sw, minX, minY, maxX, maxY);
           if (inner) {
             const cInner = buildCroppedMaskCanvas(mask, sw, inner.x1, inner.y1, inner.x2, inner.y2);
             if (cInner) {
               const res = await tryDecodeCanvas(cInner);
               if (res) return res;
-            }
-          }
-
-          // 1C: Sandaran potong 9% sisi dan 24% bawah jika bingkai berpenjuru bulat
-          const bw = maxX - minX, bh = maxY - minY;
-          const gx1 = minX + Math.round(bw * 0.08);
-          const gx2 = maxX - Math.round(bw * 0.08);
-          const gy1 = minY + Math.round(bh * 0.06);
-          const gy2 = maxY - Math.round(bh * 0.24);
-          if (gx2 - gx1 > 40 && gy2 - gy1 > 40) {
-            const cGeo = buildCroppedMaskCanvas(mask, sw, gx1, gy1, gx2, gy2);
-            if (cGeo) {
-              const res = await tryDecodeCanvas(cGeo);
-              if (res) return res;
+              if (serverCandidates.length < 3) serverCandidates.push(cInner.toDataURL('image/png'));
             }
           }
         }
       }
 
-      // PASS 2: Sandaran untuk QR hitam-putih biasa (gambar penuh & potongan tengah)
-      const pad = 48;
-      const regions = [
-        { x: 0, y: 0, w: sw, h: sh },
-        { x: Math.round(sw * 0.15), y: Math.round(sh * 0.15), w: Math.round(sw * 0.70), h: Math.round(sh * 0.70) }
-      ];
-      for (const reg of regions) {
-        const c = document.createElement('canvas');
-        c.width = reg.w + pad * 2;
-        c.height = reg.h + pad * 2;
-        const cCtx = c.getContext('2d');
-        cCtx.fillStyle = '#ffffff';
-        cCtx.fillRect(0, 0, c.width, c.height);
-        cCtx.drawImage(srcCanvas, reg.x, reg.y, reg.w, reg.h, pad, pad, reg.w, reg.h);
-
-        const res = await tryDecodeCanvas(c);
-        if (res) return res;
-      }
+      // 3. Sandaran pelayan (/api/admin/decode-qr) jika browser masih gagal baca
+      serverCandidates.push(origPadCanvas.toDataURL('image/jpeg', 0.92));
+      try {
+        const res = await fetch('/api/admin/decode-qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+          body: JSON.stringify({ images: serverCandidates })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) return json.data.trim();
+        }
+      } catch (e) {}
 
       return null;
     }
