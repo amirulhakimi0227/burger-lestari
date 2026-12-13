@@ -9,7 +9,8 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- QR Decoder (jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
+  <!-- QR Decoder (@zxing/library + jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -886,8 +887,21 @@
       return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=${encodeURIComponent(text)}`;
     }
 
-    // Dekoder QR Pintar (BarcodeDetector + White Padding + Green Channel untuk QR Pink DuitNow)
+    // Helper ZXing decode dari dataUrl
+    async function tryZxingDecode(reader, dataUrl) {
+      try {
+        const result = await reader.decodeFromImageUrl(dataUrl);
+        if (result) {
+          const text = typeof result.getText === 'function' ? result.getText() : result.text;
+          if (text) return text.trim();
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // Dekoder QR Pintar (@zxing/library + BarcodeDetector + White Padding + Green Channel untuk QR Pink DuitNow + jsQR fallback)
     async function decodeQrFromImage(img) {
+      // 1. Native BarcodeDetector (jika disokong browser)
       if ('BarcodeDetector' in window) {
         try {
           const detector = new BarcodeDetector({ formats: ['qr_code'] });
@@ -898,9 +912,18 @@
         } catch (e) {}
       }
 
-      if (!window.jsQR) return null;
+      // Sediakan pembaca ZXing dengan mod TRY_HARDER
+      let zxingReader = null;
+      if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+        const hints = new Map();
+        if (window.ZXing.DecodeHintType && window.ZXing.BarcodeFormat) {
+          hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [window.ZXing.BarcodeFormat.QR_CODE]);
+          hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
+        }
+        zxingReader = new window.ZXing.BrowserMultiFormatReader(hints);
+      }
 
-      const sizes = [800, 500, 350];
+      const sizes = [1200, 800, 500];
       for (const maxSize of sizes) {
         let w = img.width, h = img.height;
         if (w > maxSize || h > maxSize) {
@@ -908,48 +931,77 @@
           else { w = Math.round((w * maxSize) / h); h = maxSize; }
         }
 
-        // Tambah bingkai putih (quiet zone) supaya jsQR dapat kesan QR yang di-crop rapat
+        // Tambah bingkai putih (quiet zone) supaya QR padat / poster mudah dikesan
         const pad = 48;
         const cw = w + pad * 2;
         const ch = h + pad * 2;
         const canvas = document.createElement('canvas');
         canvas.width = cw;
         canvas.height = ch;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, cw, ch);
         ctx.drawImage(img, pad, pad, w, h);
 
+        // 2. ZXing pada gambar asal berbingkai putih
+        if (zxingReader) {
+          const zResOrig = await tryZxingDecode(zxingReader, canvas.toDataURL('image/png'));
+          if (zResOrig) return zResOrig;
+        }
+
         const imgData = ctx.getImageData(0, 0, cw, ch);
         const d = imgData.data;
 
-        // 1. Cuba baca terus gambar asal berbingkai putih
-        let res = jsQR(d, cw, ch, { inversionAttempts: 'attemptBoth' });
-        if (res && res.data) return res.data.trim();
+        // 3. Penapis saluran hijau (menukar QR DuitNow pink/magenta kepada hitam-putih tajam)
+        const bwCanvas = document.createElement('canvas');
+        bwCanvas.width = cw;
+        bwCanvas.height = ch;
+        const bwCtx = bwCanvas.getContext('2d');
 
-        // 2. Penapis saluran hijau (sangat berkesan untuk QR DuitNow berwarna pink/magenta)
-        const greenThresholds = [140, 175, 205];
+        const greenThresholds = [175, 140, 205];
         for (const th of greenThresholds) {
-          const bw = new Uint8ClampedArray(d.length);
+          const bwImgData = bwCtx.createImageData(cw, ch);
+          const bw = bwImgData.data;
           for (let i = 0; i < d.length; i += 4) {
             const v = d[i + 1] < th ? 0 : 255;
             bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
           }
-          res = jsQR(bw, cw, ch, { inversionAttempts: 'dontInvert' });
-          if (res && res.data) return res.data.trim();
+          if (zxingReader) {
+            bwCtx.putImageData(bwImgData, 0, 0);
+            const zResGreen = await tryZxingDecode(zxingReader, bwCanvas.toDataURL('image/png'));
+            if (zResGreen) return zResGreen;
+          }
+          if (window.jsQR) {
+            const jResGreen = jsQR(bw, cw, ch, { inversionAttempts: 'dontInvert' });
+            if (jResGreen && jResGreen.data) return jResGreen.data.trim();
+          }
         }
 
-        // 3. Penapis purata kecerahan (untuk QR warna gelap/lain)
-        const avgThresholds = [130, 165, 195];
+        // 4. Penapis purata kecerahan (untuk QR warna gelap/lain)
+        const avgThresholds = [165, 130, 195];
         for (const th of avgThresholds) {
-          const bw = new Uint8ClampedArray(d.length);
+          const bwImgData = bwCtx.createImageData(cw, ch);
+          const bw = bwImgData.data;
           for (let i = 0; i < d.length; i += 4) {
             const avg = (d[i] + d[i + 1] + d[i + 2]) / 3;
             const v = avg < th ? 0 : 255;
             bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
           }
-          res = jsQR(bw, cw, ch, { inversionAttempts: 'dontInvert' });
-          if (res && res.data) return res.data.trim();
+          if (zxingReader) {
+            bwCtx.putImageData(bwImgData, 0, 0);
+            const zResAvg = await tryZxingDecode(zxingReader, bwCanvas.toDataURL('image/png'));
+            if (zResAvg) return zResAvg;
+          }
+          if (window.jsQR) {
+            const jResAvg = jsQR(bw, cw, ch, { inversionAttempts: 'dontInvert' });
+            if (jResAvg && jResAvg.data) return jResAvg.data.trim();
+          }
+        }
+
+        // 5. Fallback jsQR terus pada gambar asal
+        if (window.jsQR) {
+          const jResOrig = jsQR(d, cw, ch, { inversionAttempts: 'attemptBoth' });
+          if (jResOrig && jResOrig.data) return jResOrig.data.trim();
         }
       }
       return null;
