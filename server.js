@@ -401,6 +401,34 @@ app.post('/api/admin/decode-qr', requireAdmin, async (req, res) => {
   }
 });
 
+app.put('/api/admin/settings', requireAdmin, async (req, res) => {
+  try {
+    const { whatsapp, isOpen, closedMessage, deliveryMode, newPin, qrPayload, qrImage, blockFees, heroContent } = req.body;
+    const [rows] = await pool.query('SELECT * FROM settings WHERE id = 1');
+    const cur = rows[0];
+
+    const updatedWa = whatsapp !== undefined ? (whatsapp || cur.whatsapp) : cur.whatsapp;
+    const updatedOpen = typeof isOpen === 'boolean' ? (isOpen ? 1 : 0) : cur.is_open;
+    const updatedClosedMsg = closedMessage !== undefined ? (closedMessage || cur.closed_message) : cur.closed_message;
+    const updatedDelMode = deliveryMode !== undefined ? (deliveryMode || cur.delivery_mode) : cur.delivery_mode;
+    const updatedPin = newPin && newPin.trim().length >= 4 ? newPin.trim() : cur.admin_pin;
+    const updatedQrPayload = qrPayload !== undefined ? qrPayload : cur.qr_payload;
+    const updatedQrImage = qrImage !== undefined ? qrImage : cur.qr_image;
+    const updatedBlockFees = blockFees !== undefined ? JSON.stringify(blockFees) : cur.block_fees;
+    const updatedHeroContent = heroContent !== undefined ? JSON.stringify(heroContent) : cur.hero_content;
+
+    await pool.query(
+      'UPDATE settings SET whatsapp = ?, is_open = ?, closed_message = ?, delivery_mode = ?, admin_pin = ?, qr_payload = ?, qr_image = ?, block_fees = ?, hero_content = ? WHERE id = 1',
+      [updatedWa, updatedOpen, updatedClosedMsg, updatedDelMode, updatedPin, updatedQrPayload, updatedQrImage, updatedBlockFees, updatedHeroContent]
+    );
+
+    res.json({ success: true, pinChanged: updatedPin !== cur.admin_pin });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Gagal menyimpan tetapan.' });
+  }
+});
+
 app.post('/api/admin/menu', requireAdmin, async (req, res) => {
   try {
     const { name, category, price, badge, desc, img } = req.body;
