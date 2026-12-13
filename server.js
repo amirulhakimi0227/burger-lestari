@@ -40,12 +40,40 @@ if (dbUrl) {
 const pool = mysql.createPool(dbConfig);
 
 // Data Asal (Default)
+const defaultBlockFees = {
+  'Kasturi': 2.00,
+  'Lembah': 2.00,
+  'Srikandi': 2.00,
+  'Bukit Putera': 2.00,
+  'Tuah': 2.00,
+  'Jebat': 2.00
+};
+
+const defaultHeroContent = {
+  badge: '100% Daging Segar Tempatan • Dibakar Panas Bila Dipesan',
+  titleStart: 'Gigitan Pertama Terus',
+  titleHighlight: 'Meleleh & Padu.',
+  description: 'Lupakan burger kering dan sejuk. Di Burger Lestari, setiap patty daging smash diperap segar, diapit roti brioche mentega lembut, dan disiram Sos Lestari rahsia buatan sendiri.',
+  btnPrimary: 'Pesan Sekarang 🔥',
+  btnSecondary: 'Promo 3 Burger Biasa RM10',
+  stat1Value: '4.9/5 ⭐',
+  stat1Label: '1,200+ Ulasan',
+  stat2Value: '15 Minit',
+  stat2Label: 'Siap Panas-Panas',
+  stat3Value: '100%',
+  stat3Label: 'Halal & Segar'
+};
+
 const defaultSettings = {
   whatsapp: '60139361325',
   isOpen: true,
   closedMessage: 'MAAF, KEDAI SEDANG DITUTUP • Pesanan ditutup buat sementara waktu',
   deliveryMode: 'auto',
-  adminPin: '1234'
+  adminPin: '1234',
+  qrPayload: '',
+  qrImage: '',
+  blockFees: defaultBlockFees,
+  heroContent: defaultHeroContent
 };
 
 const defaultMenuItems = [
@@ -70,6 +98,24 @@ const defaultMenuItems = [
   { id: 18, name: 'Benjo Double Special Cheese', category: 'benjo', price: 7.00, badge: '🧀 Lengkap & Lemak', desc: 'Benjo Double Special lengkap bersama keju cheddar cair & limpahan sos Burger Lestari.', img: 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=600&q=80', available: true }
 ];
 
+// Helper untuk tambah kolum baharu tanpa ralat jika sudah wujud
+async function ensureColumn(table, column, definition) {
+  try {
+    await pool.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  } catch (err) {
+    if (err.code !== 'ER_DUP_FIELDNAME') throw err;
+  }
+}
+
+// Auto-padam resit lebih daripada 14 hari
+async function cleanupOldReceipts() {
+  try {
+    await pool.query('DELETE FROM receipts WHERE created_at < NOW() - INTERVAL 14 DAY');
+  } catch (err) {
+    console.error('Ralat auto-padam resit:', err);
+  }
+}
+
 // Auto-create tables & seed default data
 async function initDatabase() {
   await pool.query(`
@@ -79,9 +125,18 @@ async function initDatabase() {
       is_open TINYINT(1) NOT NULL DEFAULT 1,
       closed_message TEXT NOT NULL,
       delivery_mode VARCHAR(20) NOT NULL DEFAULT 'auto',
-      admin_pin VARCHAR(50) NOT NULL DEFAULT '1234'
+      admin_pin VARCHAR(50) NOT NULL DEFAULT '1234',
+      qr_payload TEXT,
+      qr_image LONGTEXT,
+      block_fees TEXT,
+      hero_content TEXT
     )
   `);
+
+  await ensureColumn('settings', 'qr_payload', 'TEXT');
+  await ensureColumn('settings', 'qr_image', 'LONGTEXT');
+  await ensureColumn('settings', 'block_fees', 'TEXT');
+  await ensureColumn('settings', 'hero_content', 'TEXT');
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS menu_items (
@@ -96,14 +151,34 @@ async function initDatabase() {
     )
   `);
 
-  // Pastikan kolum img sedia ada dinaik taraf ke LONGTEXT untuk sokong gambar dari peranti
   await pool.query('ALTER TABLE menu_items MODIFY COLUMN img LONGTEXT NOT NULL');
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS receipts (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      customer_name VARCHAR(150) NOT NULL,
+      total_amount DECIMAL(10,2) NOT NULL,
+      order_summary TEXT NOT NULL,
+      receipt_image LONGTEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
   const [setRows] = await pool.query('SELECT id FROM settings WHERE id = 1');
   if (setRows.length === 0) {
     await pool.query(
-      'INSERT INTO settings (id, whatsapp, is_open, closed_message, delivery_mode, admin_pin) VALUES (1, ?, ?, ?, ?, ?)',
-      [defaultSettings.whatsapp, defaultSettings.isOpen ? 1 : 0, defaultSettings.closedMessage, defaultSettings.deliveryMode, defaultSettings.adminPin]
+      'INSERT INTO settings (id, whatsapp, is_open, closed_message, delivery_mode, admin_pin, qr_payload, qr_image, block_fees, hero_content) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        defaultSettings.whatsapp,
+        defaultSettings.isOpen ? 1 : 0,
+        defaultSettings.closedMessage,
+        defaultSettings.deliveryMode,
+        defaultSettings.adminPin,
+        '',
+        '',
+        JSON.stringify(defaultBlockFees),
+        JSON.stringify(defaultHeroContent)
+      ]
     );
   }
 
@@ -111,6 +186,10 @@ async function initDatabase() {
   if (menuRows[0].count === 0) {
     await seedDefaultMenu();
   }
+
+  await cleanupOldReceipts();
+  // Jalankan auto-padam setiap 12 jam
+  setInterval(cleanupOldReceipts, 12 * 60 * 60 * 1000);
 }
 
 async function seedDefaultMenu() {
@@ -136,36 +215,141 @@ async function requireAdmin(req, res, next) {
   }
 }
 
+function safeParseJSON(str, fallback) {
+  try {
+    return str ? JSON.parse(str) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 // ==================== PUBLIC API ====================
 app.get('/api/data', async (req, res) => {
   try {
-    const [setRows] = await pool.query('SELECT whatsapp, is_open, closed_message, delivery_mode FROM settings WHERE id = 1');
+    const [setRows] = await pool.query(
+      'SELECT whatsapp, is_open, closed_message, delivery_mode, qr_payload, qr_image, block_fees, hero_content FROM settings WHERE id = 1'
+    );
     const [menuRows] = await pool.query('SELECT * FROM menu_items ORDER BY CASE WHEN id = 19 THEN 0 ELSE 1 END, id ASC');
 
-    const settings = setRows[0]
+    const r = setRows[0];
+    const settings = r
       ? {
-          whatsapp: setRows[0].whatsapp,
-          isOpen: Boolean(setRows[0].is_open),
-          closedMessage: setRows[0].closed_message,
-          deliveryMode: setRows[0].delivery_mode
+          whatsapp: r.whatsapp,
+          isOpen: Boolean(r.is_open),
+          closedMessage: r.closed_message,
+          deliveryMode: r.delivery_mode,
+          qrPayload: r.qr_payload || '',
+          qrImage: r.qr_image || '',
+          blockFees: { ...defaultBlockFees, ...safeParseJSON(r.block_fees, defaultBlockFees) },
+          heroContent: { ...defaultHeroContent, ...safeParseJSON(r.hero_content, defaultHeroContent) }
         }
       : { ...defaultSettings };
 
-    const menuItems = menuRows.map(r => ({
-      id: r.id,
-      name: r.name,
-      category: r.category,
-      price: Number(r.price),
-      badge: r.badge,
-      desc: r.description,
-      img: r.img,
-      available: Boolean(r.available)
+    const menuItems = menuRows.map(m => ({
+      id: m.id,
+      name: m.name,
+      category: m.category,
+      price: Number(m.price),
+      badge: m.badge,
+      desc: m.description,
+      img: m.img,
+      available: Boolean(m.available)
     }));
 
     res.json({ settings, menuItems });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Gagal memuatkan data dari pangkalan data.' });
+  }
+});
+
+// Simpan Resit Pelanggan & Auto-Padam Resit > 14 Hari
+app.post('/api/receipts', async (req, res) => {
+  try {
+    await cleanupOldReceipts();
+    const { customerName, totalAmount, orderSummary, receiptImage } = req.body;
+    if (!receiptImage) {
+      return res.status(400).json({ error: 'Sila muat naik gambar resit.' });
+    }
+
+    const [result] = await pool.query(
+      'INSERT INTO receipts (customer_name, total_amount, order_summary, receipt_image) VALUES (?, ?, ?, ?)',
+      [customerName || 'Pelanggan Burger Lestari', Number(totalAmount) || 0, orderSummary || '-', receiptImage]
+    );
+
+    res.json({ success: true, id: result.insertId });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Gagal menyimpan resit.' });
+  }
+});
+
+// Papar Halaman Resit (Pautan Dihantar ke WhatsApp)
+app.get('/resit/:id', async (req, res) => {
+  try {
+    await cleanupOldReceipts();
+    const id = Number(req.params.id);
+    const [rows] = await pool.query('SELECT * FROM receipts WHERE id = ?', [id]);
+
+    if (!rows.length) {
+      return res.status(404).send(`
+        <!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Resit Tidak Dijumpai</title>
+        <style>body{background:#121110;color:#F5F5F4;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center;}
+        .box{background:#1C1A18;border:1px solid #333;padding:30px;border-radius:16px;max-width:400px;}</style></head>
+        <body><div class="box"><h2>Resit Tidak Dijumpai</h2><p style="color:#a8a29e;">Resit ini mungkin telah tamat tempoh dan dipadam secara automatik selepas 14 hari.</p></div></body></html>
+      `);
+    }
+
+    const rec = rows[0];
+    const safeName = String(rec.customer_name).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeSummary = String(rec.order_summary).replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+    const dateStr = new Date(rec.created_at).toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+
+    res.send(`
+      <!DOCTYPE html>
+      <html lang="ms">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Resit #${rec.id} - Burger Lestari</title>
+        <style>
+          body { background:#121110; color:#F5F5F4; font-family:system-ui,-apple-system,sans-serif; margin:0; padding:16px; }
+          .card { max-width:480px; margin:0 auto; background:#1C1A18; border:1px solid rgba(255,255,255,0.12); border-radius:20px; overflow:hidden; }
+          .header { background:#F59E0B; color:#121110; padding:18px 20px; }
+          .header h2 { margin:0; font-size:20px; }
+          .header p { margin:4px 0 0; font-size:12px; font-weight:700; }
+          .body { padding:20px; }
+          .meta { font-size:14px; line-height:1.6; color:#d6d3d1; margin-bottom:16px; }
+          .meta strong { color:#fff; }
+          .img-wrap { background:#000; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.1); }
+          .img-wrap img { width:100%; display:block; }
+          .note { font-size:11px; color:#a8a29e; text-align:center; margin-top:14px; }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <div class="header">
+            <h2>🍔 Resit Pembayaran #${rec.id}</h2>
+            <p>BURGER LESTARI • ${dateStr}</p>
+          </div>
+          <div class="body">
+            <div class="meta">
+              <div><strong>Pelanggan:</strong> ${safeName}</div>
+              <div><strong>Jumlah:</strong> RM${Number(rec.total_amount).toFixed(2)}</div>
+              <div style="margin-top:8px;"><strong>Ringkasan Pesanan:</strong><br>${safeSummary}</div>
+            </div>
+            <div class="img-wrap">
+              <img src="${rec.receipt_image}" alt="Resit Pembayaran #${rec.id}" />
+            </div>
+            <p class="note">Nota: Resit ini akan dipadam secara automatik selepas 14 hari.</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Ralat pelayan.');
   }
 });
 
@@ -185,19 +369,23 @@ app.post('/api/admin/login', async (req, res) => {
 
 app.put('/api/admin/settings', requireAdmin, async (req, res) => {
   try {
-    const { whatsapp, isOpen, closedMessage, deliveryMode, newPin } = req.body;
+    const { whatsapp, isOpen, closedMessage, deliveryMode, newPin, qrPayload, qrImage, blockFees, heroContent } = req.body;
     const [rows] = await pool.query('SELECT * FROM settings WHERE id = 1');
     const cur = rows[0];
 
-    const updatedWa = whatsapp || cur.whatsapp;
+    const updatedWa = whatsapp !== undefined ? (whatsapp || cur.whatsapp) : cur.whatsapp;
     const updatedOpen = typeof isOpen === 'boolean' ? (isOpen ? 1 : 0) : cur.is_open;
-    const updatedClosedMsg = closedMessage || cur.closed_message;
-    const updatedDelMode = deliveryMode || cur.delivery_mode;
+    const updatedClosedMsg = closedMessage !== undefined ? (closedMessage || cur.closed_message) : cur.closed_message;
+    const updatedDelMode = deliveryMode !== undefined ? (deliveryMode || cur.delivery_mode) : cur.delivery_mode;
     const updatedPin = newPin && newPin.trim().length >= 4 ? newPin.trim() : cur.admin_pin;
+    const updatedQrPayload = qrPayload !== undefined ? qrPayload : cur.qr_payload;
+    const updatedQrImage = qrImage !== undefined ? qrImage : cur.qr_image;
+    const updatedBlockFees = blockFees !== undefined ? JSON.stringify(blockFees) : cur.block_fees;
+    const updatedHeroContent = heroContent !== undefined ? JSON.stringify(heroContent) : cur.hero_content;
 
     await pool.query(
-      'UPDATE settings SET whatsapp = ?, is_open = ?, closed_message = ?, delivery_mode = ?, admin_pin = ? WHERE id = 1',
-      [updatedWa, updatedOpen, updatedClosedMsg, updatedDelMode, updatedPin]
+      'UPDATE settings SET whatsapp = ?, is_open = ?, closed_message = ?, delivery_mode = ?, admin_pin = ?, qr_payload = ?, qr_image = ?, block_fees = ?, hero_content = ? WHERE id = 1',
+      [updatedWa, updatedOpen, updatedClosedMsg, updatedDelMode, updatedPin, updatedQrPayload, updatedQrImage, updatedBlockFees, updatedHeroContent]
     );
 
     res.json({ success: true, pinChanged: updatedPin !== cur.admin_pin });
@@ -258,8 +446,18 @@ app.post('/api/admin/reset', requireAdmin, async (req, res) => {
     await pool.query('DELETE FROM menu_items');
     await seedDefaultMenu();
     await pool.query(
-      'UPDATE settings SET whatsapp = ?, is_open = ?, closed_message = ?, delivery_mode = ?, admin_pin = ? WHERE id = 1',
-      [defaultSettings.whatsapp, 1, defaultSettings.closedMessage, defaultSettings.deliveryMode, defaultSettings.adminPin]
+      'UPDATE settings SET whatsapp = ?, is_open = ?, closed_message = ?, delivery_mode = ?, admin_pin = ?, qr_payload = ?, qr_image = ?, block_fees = ?, hero_content = ? WHERE id = 1',
+      [
+        defaultSettings.whatsapp,
+        1,
+        defaultSettings.closedMessage,
+        defaultSettings.deliveryMode,
+        defaultSettings.adminPin,
+        '',
+        '',
+        JSON.stringify(defaultBlockFees),
+        JSON.stringify(defaultHeroContent)
+      ]
     );
     res.json({ success: true });
   } catch (err) {
