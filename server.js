@@ -367,31 +367,37 @@ app.post('/api/admin/login', async (req, res) => {
   }
 });
 
-app.put('/api/admin/settings', requireAdmin, async (req, res) => {
+// Dekod QR melalui pelayan (sandaran kuat untuk QR DuitNow padat / pink)
+app.post('/api/admin/decode-qr', requireAdmin, async (req, res) => {
   try {
-    const { whatsapp, isOpen, closedMessage, deliveryMode, newPin, qrPayload, qrImage, blockFees, heroContent } = req.body;
-    const [rows] = await pool.query('SELECT * FROM settings WHERE id = 1');
-    const cur = rows[0];
+    const { images } = req.body;
+    const list = Array.isArray(images) ? images : [];
 
-    const updatedWa = whatsapp !== undefined ? (whatsapp || cur.whatsapp) : cur.whatsapp;
-    const updatedOpen = typeof isOpen === 'boolean' ? (isOpen ? 1 : 0) : cur.is_open;
-    const updatedClosedMsg = closedMessage !== undefined ? (closedMessage || cur.closed_message) : cur.closed_message;
-    const updatedDelMode = deliveryMode !== undefined ? (deliveryMode || cur.delivery_mode) : cur.delivery_mode;
-    const updatedPin = newPin && newPin.trim().length >= 4 ? newPin.trim() : cur.admin_pin;
-    const updatedQrPayload = qrPayload !== undefined ? qrPayload : cur.qr_payload;
-    const updatedQrImage = qrImage !== undefined ? qrImage : cur.qr_image;
-    const updatedBlockFees = blockFees !== undefined ? JSON.stringify(blockFees) : cur.block_fees;
-    const updatedHeroContent = heroContent !== undefined ? JSON.stringify(heroContent) : cur.hero_content;
+    for (const dataUrl of list) {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) continue;
+      const mime = dataUrl.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
+      const ext = mime === 'image/jpeg' ? 'qr.jpg' : 'qr.png';
+      const buffer = Buffer.from(dataUrl.split(',')[1], 'base64');
+      const form = new FormData();
+      form.append('file', new Blob([buffer], { type: mime }), ext);
 
-    await pool.query(
-      'UPDATE settings SET whatsapp = ?, is_open = ?, closed_message = ?, delivery_mode = ?, admin_pin = ?, qr_payload = ?, qr_image = ?, block_fees = ?, hero_content = ? WHERE id = 1',
-      [updatedWa, updatedOpen, updatedClosedMsg, updatedDelMode, updatedPin, updatedQrPayload, updatedQrImage, updatedBlockFees, updatedHeroContent]
-    );
+      const apiRes = await fetch('https://api.qrserver.com/v1/read-qr-code/', {
+        method: 'POST',
+        body: form
+      });
+      if (!apiRes.ok) continue;
 
-    res.json({ success: true, pinChanged: updatedPin !== cur.admin_pin });
+      const json = await apiRes.json();
+      const decoded = json?.[0]?.symbol?.[0]?.data;
+      if (decoded && decoded.trim()) {
+        return res.json({ success: true, data: decoded.trim() });
+      }
+    }
+
+    res.json({ success: false, data: '' });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Gagal menyimpan tetapan.' });
+    console.error('Ralat dekod QR pelayan:', err);
+    res.json({ success: false, data: '' });
   }
 });
 
