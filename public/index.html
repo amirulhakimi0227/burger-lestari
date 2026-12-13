@@ -285,8 +285,8 @@
     </button>
   </div>
 
-  <!-- UNIFIED ITEM CUSTOMIZATION & EDIT MODAL -->
-  <div id="item-modal-overlay" onclick="closeItemModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4">
+  <!-- UNIFIED ITEM CUSTOMIZATION & EDIT MODAL (z-[60] supaya sentiasa di depan troli) -->
+  <div id="item-modal-overlay" onclick="closeItemModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
     <div onclick="event.stopPropagation()" class="bg-charcoal border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-5 border-b border-white/10 flex items-center justify-between shrink-0">
         <div>
@@ -407,6 +407,7 @@
           <option value="Srikandi">Blok Srikandi</option>
           <option value="Bukit Putera">Blok Bukit Putera</option>
           <option value="Tuah">Blok Tuah</option>
+          <option value="Jebat">Blok Jebat</option>
         </select>
       </div>
 
@@ -505,7 +506,17 @@
             </select>
             <input id="admin-menu-price" type="number" step="0.10" placeholder="Harga RM (cth: 5.50)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame" />
             <input id="admin-menu-badge" type="text" placeholder="Badge (cth: 🔥 Baru)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame" />
-            <input id="admin-menu-img" type="text" placeholder="URL Gambar (pilihan)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame sm:col-span-2" />
+            
+            <!-- UPLOAD GAMBAR DARI PERANTI -->
+            <div class="sm:col-span-2 bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+              <img id="admin-menu-img-preview" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Pratonton Gambar" class="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0" />
+              <div class="flex-1 min-w-0">
+                <label for="admin-menu-img-file" class="block text-[11px] font-semibold text-stone-400 mb-1">Gambar Menu (Muat Naik dari Peranti)</label>
+                <input id="admin-menu-img-file" type="file" accept="image/*" onchange="handleAdminImageUpload(event)" class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-flame file:text-charcoal hover:file:bg-amber-400 cursor-pointer" />
+                <input type="hidden" id="admin-menu-img" value="" />
+              </div>
+            </div>
+
             <input id="admin-menu-desc" type="text" placeholder="Deskripsi ringkas menu..." class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame sm:col-span-2 lg:col-span-3" />
           </div>
           <button onclick="saveAdminMenu()" class="mt-4 bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm px-6 py-3 rounded-xl transition">
@@ -527,13 +538,15 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed top-20 right-4 z-50 bg-lestari text-white text-sm font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-[-20px] opacity-0 pointer-events-none transition duration-300">
+  <!-- TOAST NOTIFICATION (z-[70] supaya sentiasa di atas semua pop-up) -->
+  <div id="toast" class="fixed top-20 right-4 z-[70] bg-lestari text-white text-sm font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-[-20px] opacity-0 pointer-events-none transition duration-300">
     ✅ Ditambah ke troli!
   </div>
 
   <!-- JAVASCRIPT ENGINE (API CONNECTED) -->
   <script>
+    const DEFAULT_BURGER_IMG = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+
     const removeOptionsList = [
       { id: "no_sayur", label: "Tiada Sayur" },
       { id: "no_bawang", label: "Tiada Bawang" },
@@ -1090,6 +1103,50 @@
       }
     }
 
+    // MUAT NAIK & MAMPATKAN GAMBAR DARI PERANTI
+    function handleAdminImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert("Sila pilih fail gambar yang sah (JPG, PNG, WEBP).");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSize = 800;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('admin-menu-img').value = compressedDataUrl;
+          document.getElementById('admin-menu-img-preview').src = compressedDataUrl;
+          showToast("Gambar berjaya dimuat naik! Klik Simpan Menu.");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderAdminMenuList() {
       document.getElementById('admin-menu-list').innerHTML = menuItems.map(item => `
         <div class="bg-charcoal border border-white/10 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3">
@@ -1131,6 +1188,8 @@
       document.getElementById('admin-menu-price').value = item.price;
       document.getElementById('admin-menu-badge').value = item.badge;
       document.getElementById('admin-menu-img').value = item.img;
+      document.getElementById('admin-menu-img-preview').src = item.img;
+      document.getElementById('admin-menu-img-file').value = "";
       document.getElementById('admin-menu-desc').value = item.desc;
     }
 
@@ -1143,6 +1202,8 @@
       document.getElementById('admin-menu-price').value = "";
       document.getElementById('admin-menu-badge').value = "";
       document.getElementById('admin-menu-img').value = "";
+      document.getElementById('admin-menu-img-preview').src = DEFAULT_BURGER_IMG;
+      document.getElementById('admin-menu-img-file').value = "";
       document.getElementById('admin-menu-desc').value = "";
     }
 
@@ -1153,7 +1214,7 @@
         category: document.getElementById('admin-menu-cat').value,
         price: parseFloat(document.getElementById('admin-menu-price').value),
         badge: document.getElementById('admin-menu-badge').value.trim() || "🍔 Menu Lestari",
-        img: document.getElementById('admin-menu-img').value.trim() || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+        img: document.getElementById('admin-menu-img').value.trim() || DEFAULT_BURGER_IMG,
         desc: document.getElementById('admin-menu-desc').value.trim() || "Burger segar buatan Burger Lestari."
       };
 
@@ -1174,6 +1235,8 @@
         resetAdminMenuForm();
         await loadDataFromAPI();
         showToast("Menu berjaya disimpan ke MySQL!");
+      } else {
+        alert("Gagal menyimpan menu. Sila cuba gambar yang lebih kecil atau semak sambungan.");
       }
     }
 
