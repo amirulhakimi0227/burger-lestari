@@ -558,8 +558,11 @@
                 <p id="admin-qr-status" class="text-[11px] text-stone-400 mt-1.5">Belum ada QR dimuat naik.</p>
               </div>
             </div>
-            <input type="hidden" id="admin-qr-payload" value="" />
-            <input type="hidden" id="admin-qr-image" value="" />
+           <div>
+  <label class="block text-[11px] font-semibold text-stone-400 mb-1">Kod Teks DuitNow EMVCo (Auto-isi atau Paste Manual)</label>
+  <input id="admin-qr-payload" type="text" placeholder="000201010211..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-flame" />
+</div>
+<input type="hidden" id="admin-qr-image" value="" />
 
             <button onclick="saveAdminQr()" class="w-full bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm py-2.5 rounded-xl transition">
               💾 Simpan DuitNow QR
@@ -1617,7 +1620,17 @@
           ctx.drawImage(img, 0, 0, w, h);
 
           const imgData = ctx.getImageData(0, 0, w, h);
-          const decoded = window.jsQR ? jsQR(imgData.data, w, h) : null;
+const d = imgData.data;
+const bwData = new Uint8ClampedArray(d.length);
+for (let i = 0; i < d.length; i += 4) {
+  const avg = (d[i] + d[i + 1] + d[i + 2]) / 3;
+  const v = avg < 185 ? 0 : 255;
+  bwData[i] = v;
+  bwData[i + 1] = v;
+  bwData[i + 2] = v;
+  bwData[i + 3] = 255;
+}
+const decoded = window.jsQR ? (jsQR(bwData, w, h) || jsQR(d, w, h)) : null;
 
           const dataUrl = canvas.toDataURL('image/png');
           document.getElementById('admin-qr-image').value = dataUrl;
