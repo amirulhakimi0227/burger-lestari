@@ -799,11 +799,16 @@
       }
       return crc.toString(16).toUpperCase().padStart(4, '0');
     }
-
+    
+function isDuitNowPayload(str) {
+      if (!str || typeof str !== 'string') return false;
+      return /^0002\d{2}/.test(str.trim());
+    }
+    
     function injectDuitNowAmount(rawPayload, amount) {
       if (!rawPayload) return null;
       const clean = rawPayload.trim();
-      if (!clean.startsWith('000201')) return null;
+      if (!isDuitNowPayload(clean)) return null;
 
       const tags = [];
       let i = 0;
@@ -1860,7 +1865,7 @@
       document.getElementById('admin-qr-image').value = settings.qrImage || "";
       const qrPrev = document.getElementById('admin-qr-preview');
       const qrStatus = document.getElementById('admin-qr-status');
-      if (settings.qrPayload && settings.qrPayload.trim().startsWith('000201')) {
+      if (isDuitNowPayload(settings.qrPayload)) {
         qrPrev.src = settings.qrImage || generateQrDataUrl(settings.qrPayload.trim());
         qrPrev.classList.remove('hidden');
         qrStatus.textContent = "✅ DuitNow QR Auto-Amount aktif!";
@@ -1986,12 +1991,12 @@
           prev.classList.remove('hidden');
 
           const decodedData = await decodeQrFromImage(img);
-          if (decodedData && decodedData.startsWith('000201')) {
+          if (isDuitNowPayload(decodedData)) {
             document.getElementById('admin-qr-payload').value = decodedData;
             statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Klik Simpan untuk aktifkan Auto-Lock.";
           } else if (decodedData) {
             document.getElementById('admin-qr-payload').value = "";
-            statusEl.textContent = "⚠️ QR dibaca tetapi bukan format DuitNow EMVCo (000201...). Sila guna QR DuitNow (Malaysia National QR).";
+            statusEl.textContent = `⚠️ QR dibaca (${decodedData.slice(0, 24)}...) tetapi bukan format DuitNow EMVCo (000201/000202).`;
           } else {
             document.getElementById('admin-qr-payload').value = "";
             statusEl.textContent = "⚠️ Kod EMVCo gagal dibaca dari gambar ini. Sila imbas QR guna QR Scanner & tampal kod 000201... di bawah.";
@@ -2016,7 +2021,7 @@
       if (res.ok) {
         await loadDataFromAPI();
         openAdminDashboard();
-        showToast(payload.startsWith('000201') ? "DuitNow QR Auto-Lock berjaya disimpan!" : "DuitNow QR berjaya disimpan!");
+        showToast(isDuitNowPayload(payload) ? "DuitNow QR Auto-Lock berjaya disimpan!" : "DuitNow QR berjaya disimpan!");
       }
     }
 
