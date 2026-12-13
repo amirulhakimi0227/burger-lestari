@@ -7,17 +7,18 @@
   <meta name="description" content="Nikmati burger daging segar tempatan, roti brioche lembut, dan sos rahsia buatan sendiri dari Burger Lestari. Pesan sekarang untuk penghantaran pantas!" />
   
   <!-- Tailwind CSS CDN -->
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- QR Decoder (jsQR tempatan dari pelayan) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
-  <script src="/vendor/jsQR.js"></script>
-  <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js](https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js)"></script>
+  <!-- QR Decoder (zxing-wasm + jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
+  <script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   
   <!-- Google Fonts -->
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-  <link href="[https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -170,7 +171,7 @@
         <div class="lg:col-span-6 relative">
           <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/60 bg-surface">
             <img 
-              src="[https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85](https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85)" 
+              src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=85" 
               alt="Promosi 3 Burger Biasa RM10 Burger Lestari" 
               class="w-full h-[340px] sm:h-[440px] lg:h-[500px] object-cover"
             />
@@ -253,7 +254,7 @@
 
         <div class="lg:col-span-5">
           <img 
-            src="[https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85](https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85)" 
+            src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85" 
             alt="Promosi 3 Burger Biasa RM10 Burger Lestari" 
             class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-2xl border-4 border-charcoal/20"
           />
@@ -689,7 +690,7 @@
             
             <!-- UPLOAD GAMBAR DARI PERANTI -->
             <div class="sm:col-span-2 bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
-              <img id="admin-menu-img-preview" src="[https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80)" alt="Pratonton Gambar" class="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0" />
+              <img id="admin-menu-img-preview" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" alt="Pratonton Gambar" class="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0" />
               <div class="flex-1 min-w-0">
                 <label for="admin-menu-img-file" class="block text-[11px] font-semibold text-stone-400 mb-1">Gambar Menu (Muat Naik dari Peranti)</label>
                 <input id="admin-menu-img-file" type="file" accept="image/*" onchange="handleAdminImageUpload(event)" class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-flame file:text-charcoal hover:file:bg-amber-400 cursor-pointer" />
@@ -725,7 +726,7 @@
 
   <!-- JAVASCRIPT ENGINE (API CONNECTED) -->
   <script>
-    const DEFAULT_BURGER_IMG = "[https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80)";
+    const DEFAULT_BURGER_IMG = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
     const BLOCK_NAMES = ["Kasturi", "Lembah", "Srikandi", "Bukit Putera", "Tuah", "Jebat"];
 
     const removeOptionsList = [
@@ -883,10 +884,10 @@
         }
         return canvas.toDataURL('image/png');
       }
-      return `[https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=$](https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=$){encodeURIComponent(text)}`;
+      return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=${encodeURIComponent(text)}`;
     }
 
-    // Helper: Dekod terus dari canvas di browser (BarcodeDetector + jsQR tempatan)
+    // Helper: Dekod terus dari canvas (BarcodeDetector + zxing-wasm + jsQR)
     async function tryDecodeCanvas(canvas) {
       const w = canvas.width;
       const h = canvas.height;
@@ -899,6 +900,21 @@
           const results = await detector.detect(canvas);
           if (results && results.length > 0 && results[0].rawValue) {
             return results[0].rawValue.trim();
+          }
+        } catch (e) {}
+      }
+
+      if (window.ZXingWASM) {
+        try {
+          const opts = { formats: ['QRCode'], tryHarder: true, maxNumberOfSymbols: 1 };
+          let results = null;
+          if (typeof window.ZXingWASM.readBarcodes === 'function') {
+            results = await window.ZXingWASM.readBarcodes(imgData, opts);
+          } else if (typeof window.ZXingWASM.readBarcodesFromImageData === 'function') {
+            results = await window.ZXingWASM.readBarcodesFromImageData(imgData, opts);
+          }
+          if (results && results.length > 0 && results[0].text) {
+            return results[0].text.trim();
           }
         } catch (e) {}
       }
@@ -1013,7 +1029,7 @@
 
       let iy2 = maxY;
       let sawBottom = false;
-      const bottomLimit = maxY - Math.round(bh * 0.36);
+      const bottomLimit = maxY - Math.round(bh * 0.40);
       for (let y = maxY; y >= bottomLimit; y--) {
         let c = 0;
         const row = y * sw;
@@ -1076,7 +1092,7 @@
       return finalCanvas;
     }
 
-    // Dekoder QR Pintar (Kelompok Pink Terbesar + Buang Bingkai + Pelayan Tempatan Jimp/ZXing/jsQR)
+    // Dekoder QR Pintar (Kelompok Pink Terbesar + Buang Bingkai + zxing-wasm + Sandaran Pelayan)
     async function decodeQrFromImage(img) {
       const maxDim = 1200;
       let sw = img.width, sh = img.height;
@@ -1094,7 +1110,9 @@
       srcCtx.drawImage(img, 0, 0, sw, sh);
       const sd = srcCtx.getImageData(0, 0, sw, sh).data;
 
-      // 1. Gambar asal berbingkai putih + penapis saluran hijau (untuk QR rapat)
+      const serverCandidates = [];
+
+      // 1. Gambar asal berbingkai putih
       const pad = 48;
       const origPadCanvas = document.createElement('canvas');
       origPadCanvas.width = sw + pad * 2;
@@ -1107,20 +1125,26 @@
       const origRes = await tryDecodeCanvas(origPadCanvas);
       if (origRes) return origRes;
 
-      if (window.jsQR) {
-        const opData = opCtx.getImageData(0, 0, origPadCanvas.width, origPadCanvas.height).data;
-        for (const th of [165, 130, 195]) {
-          const bw = new Uint8ClampedArray(opData.length);
-          for (let i = 0; i < opData.length; i += 4) {
-            const v = opData[i + 1] < th ? 0 : 255;
-            bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
-          }
-          const gRes = jsQR(bw, origPadCanvas.width, origPadCanvas.height, { inversionAttempts: 'dontInvert' });
-          if (gRes && gRes.data) return gRes.data.trim();
+      // 2. Penapis saluran hijau pada gambar berbingkai putih (untuk QR pink rapat seperti qr tng.jpg)
+      const opData = opCtx.getImageData(0, 0, origPadCanvas.width, origPadCanvas.height).data;
+      const bwCanvas = document.createElement('canvas');
+      bwCanvas.width = origPadCanvas.width;
+      bwCanvas.height = origPadCanvas.height;
+      const bwCtx = bwCanvas.getContext('2d', { willReadFrequently: true });
+
+      for (const th of [165, 130, 195]) {
+        const bwImg = bwCtx.createImageData(bwCanvas.width, bwCanvas.height);
+        const bw = bwImg.data;
+        for (let i = 0; i < opData.length; i += 4) {
+          const v = opData[i + 1] < th ? 0 : 255;
+          bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
         }
+        bwCtx.putImageData(bwImg, 0, 0);
+        const gRes = await tryDecodeCanvas(bwCanvas);
+        if (gRes) return gRes;
       }
 
-      // 2. Pengasingan kelompok warna pink terbesar (abaikan logo TNG/Maybank & teks)
+      // 3. Pengasingan kelompok warna pink terbesar (abaikan logo TNG/Maybank & teks)
       const pinkProfiles = [
         { minR: 135, diff: 100, maxG: 135 },
         { minR: 125, diff: 70,  maxG: 155 },
@@ -1147,6 +1171,7 @@
         if (cFull) {
           const res = await tryDecodeCanvas(cFull);
           if (res) return res;
+          if (serverCandidates.length < 2) serverCandidates.push(cFull.toDataURL('image/png'));
         }
 
         const inner = stripOuterPinkFrame(mask, sw, box.minX, box.minY, box.maxX, box.maxY);
@@ -1155,16 +1180,19 @@
           if (cInner) {
             const res = await tryDecodeCanvas(cInner);
             if (res) return res;
+            if (serverCandidates.length < 3) serverCandidates.push(cInner.toDataURL('image/png'));
           }
         }
       }
 
-      // 3. Dekod tempatan di pelayan (/api/admin/decode-qr menggunakan Jimp + jsQR + @zxing/library)
+      // 4. Sandaran pelayan (/api/admin/decode-qr) jika browser masih gagal baca
+      const origDataUrl = origPadCanvas.toDataURL('image/jpeg', 0.92);
+      serverCandidates.push(origDataUrl);
       try {
         const res = await fetch('/api/admin/decode-qr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
-          body: JSON.stringify({ image: srcCanvas.toDataURL('image/png') })
+          body: JSON.stringify({ image: srcCanvas.toDataURL('image/png'), images: serverCandidates })
         });
         if (res.ok) {
           const json = await res.json();
@@ -1661,7 +1689,7 @@
 
       // Tunai (terus ke WhatsApp)
       const msg = buildWhatsAppMessage();
-      window.open(`[https://wa.me/$](https://wa.me/$){settings.whatsapp}?text=${msg}`, '_blank');
+      window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
     }
 
     async function openQrPaymentModal() {
@@ -1759,7 +1787,7 @@
 
         const msg = buildWhatsAppMessage(receiptUrl);
         closeQrPaymentModal();
-        window.open(`[https://wa.me/$](https://wa.me/$){settings.whatsapp}?text=${msg}`, '_blank');
+        window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
       } catch (err) {
         console.error(err);
         alert("Gagal menyimpan resit. Sila cuba lagi.");
