@@ -5,7 +5,7 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Sambungan ke Railway MySQL (pecahkan URL supaya allowPublicKeyRetrieval berfungsi)
@@ -91,10 +91,13 @@ async function initDatabase() {
       price DECIMAL(10,2) NOT NULL,
       badge VARCHAR(100) NOT NULL,
       description TEXT NOT NULL,
-      img TEXT NOT NULL,
+      img LONGTEXT NOT NULL,
       available TINYINT(1) NOT NULL DEFAULT 1
     )
   `);
+
+  // Pastikan kolum img sedia ada dinaik taraf ke LONGTEXT untuk sokong gambar dari peranti
+  await pool.query('ALTER TABLE menu_items MODIFY COLUMN img LONGTEXT NOT NULL');
 
   const [setRows] = await pool.query('SELECT id FROM settings WHERE id = 1');
   if (setRows.length === 0) {
