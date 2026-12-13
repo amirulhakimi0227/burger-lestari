@@ -9,9 +9,10 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- QR Decoder (jsQR) & QR Generator (qrcode) untuk DuitNow Auto-Amount -->
+  <!-- QR Decoder (jsQR) & QR Generator (QRious + qrcode-generator) untuk DuitNow Auto-Amount -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -558,11 +559,11 @@
                 <p id="admin-qr-status" class="text-[11px] text-stone-400 mt-1.5">Belum ada QR dimuat naik.</p>
               </div>
             </div>
-           <div>
-  <label class="block text-[11px] font-semibold text-stone-400 mb-1">Kod Teks DuitNow EMVCo (Auto-isi atau Paste Manual)</label>
-  <input id="admin-qr-payload" type="text" placeholder="000201010211..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-flame" />
-</div>
-<input type="hidden" id="admin-qr-image" value="" />
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-400 mb-1">Kod Teks DuitNow EMVCo (Auto-isi atau Paste Manual)</label>
+              <input id="admin-qr-payload" type="text" placeholder="000201010211..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-flame" />
+            </div>
+            <input type="hidden" id="admin-qr-image" value="" />
 
             <button onclick="saveAdminQr()" class="w-full bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm py-2.5 rounded-xl transition">
               💾 Simpan DuitNow QR
@@ -786,9 +787,10 @@
 
     // ==================== EMVCo DUITNOW QR AUTO-AMOUNT ENGINE ====================
     function crc16CCITT(str) {
+      const bytes = new TextEncoder().encode(str);
       let crc = 0xFFFF;
-      for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i] << 8;
         for (let j = 0; j < 8; j++) {
           crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
           crc &= 0xFFFF;
@@ -798,16 +800,21 @@
     }
 
     function injectDuitNowAmount(rawPayload, amount) {
-      if (!rawPayload || !rawPayload.startsWith('000201')) return null;
+      if (!rawPayload) return null;
+      const clean = rawPayload.trim();
+      if (!clean.startsWith('000201')) return null;
+
       const tags = [];
       let i = 0;
-      while (i < rawPayload.length) {
-        const tag = rawPayload.substring(i, i + 2);
-        const len = parseInt(rawPayload.substring(i + 2, i + 4), 10);
-        if (isNaN(len)) return null;
-        const val = rawPayload.substring(i + 4, i + 4 + len);
+      while (i + 4 <= clean.length) {
+        const tag = clean.substring(i, i + 2);
+        const len = parseInt(clean.substring(i + 2, i + 4), 10);
+        if (isNaN(len) || i + 4 + len > clean.length) return null;
+        const val = clean.substring(i + 4, i + 4 + len);
         if (tag === '63') break; // Buang CRC lama
-        tags.push({ tag, val });
+        if (tag !== '54') {
+          tags.push({ tag, val });
+        }
         i += 4 + len;
       }
 
@@ -817,11 +824,8 @@
 
       for (const t of tags) {
         if (t.tag === '01') {
-          // 12 = Dynamic QR
+          // 12 = Dynamic QR (Auto-lock amaun)
           updatedTags.push({ tag: '01', val: '12' });
-        } else if (t.tag === '54') {
-          updatedTags.push({ tag: '54', val: amountStr });
-          amountInserted = true;
         } else {
           updatedTags.push(t);
           if (t.tag === '53' && !amountInserted) {
@@ -835,11 +839,120 @@
         updatedTags.push({ tag: '54', val: amountStr });
       }
 
-      let payloadNoCrc = updatedTags
+      const payloadNoCrc = updatedTags
         .map(t => `${t.tag}${String(t.val.length).padStart(2, '0')}${t.val}`)
         .join('') + '6304';
 
       return payloadNoCrc + crc16CCITT(payloadNoCrc);
+    }
+
+    // Penjana Gambar QR (QRious -> qrcode-generator -> Fallback API)
+    function generateQrDataUrl(text) {
+      if (window.QRious) {
+        const qr = new QRious({
+          value: text,
+          size: 360,
+          level: 'M',
+          padding: 24,
+          background: '#ffffff',
+          foreground: '#000000'
+        });
+        return qr.toDataURL('image/png');
+      }
+      if (window.qrcode) {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        const count = qr.getModuleCount();
+        const cellSize = Math.max(4, Math.floor(320 / count));
+        const margin = cellSize * 4;
+        const size = count * cellSize + margin * 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(margin + c * cellSize, margin + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+        return canvas.toDataURL('image/png');
+      }
+      return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=${encodeURIComponent(text)}`;
+    }
+
+    // Dekoder QR Pintar (BarcodeDetector + White Padding + Green Channel untuk QR Pink DuitNow)
+    async function decodeQrFromImage(img) {
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const results = await detector.detect(img);
+          if (results && results.length > 0 && results[0].rawValue) {
+            return results[0].rawValue.trim();
+          }
+        } catch (e) {}
+      }
+
+      if (!window.jsQR) return null;
+
+      const sizes = [800, 500, 350];
+      for (const maxSize of sizes) {
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+          else { w = Math.round((w * maxSize) / h); h = maxSize; }
+        }
+
+        // Tambah bingkai putih (quiet zone) supaya jsQR dapat kesan QR yang di-crop rapat
+        const pad = 48;
+        const cw = w + pad * 2;
+        const ch = h + pad * 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, pad, pad, w, h);
+
+        const imgData = ctx.getImageData(0, 0, cw, ch);
+        const d = imgData.data;
+
+        // 1. Cuba baca terus gambar asal berbingkai putih
+        let res = jsQR(d, cw, ch, { inversionAttempts: 'attemptBoth' });
+        if (res && res.data) return res.data.trim();
+
+        // 2. Penapis saluran hijau (sangat berkesan untuk QR DuitNow berwarna pink/magenta)
+        const greenThresholds = [140, 175, 205];
+        for (const th of greenThresholds) {
+          const bw = new Uint8ClampedArray(d.length);
+          for (let i = 0; i < d.length; i += 4) {
+            const v = d[i + 1] < th ? 0 : 255;
+            bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
+          }
+          res = jsQR(bw, cw, ch, { inversionAttempts: 'dontInvert' });
+          if (res && res.data) return res.data.trim();
+        }
+
+        // 3. Penapis purata kecerahan (untuk QR warna gelap/lain)
+        const avgThresholds = [130, 165, 195];
+        for (const th of avgThresholds) {
+          const bw = new Uint8ClampedArray(d.length);
+          for (let i = 0; i < d.length; i += 4) {
+            const avg = (d[i] + d[i + 1] + d[i + 2]) / 3;
+            const v = avg < th ? 0 : 255;
+            bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
+          }
+          res = jsQR(bw, cw, ch, { inversionAttempts: 'dontInvert' });
+          if (res && res.data) return res.data.trim();
+        }
+      }
+      return null;
     }
 
     // ==================== FETCH LIVE DATA ====================
@@ -1341,17 +1454,11 @@
       const autoBadge = document.getElementById('qr-auto-badge');
       const qrImgEl = document.getElementById('qr-display-img');
 
-      if (settings.qrPayload) {
-        const dynamicPayload = injectDuitNowAmount(settings.qrPayload, grandTotal);
-        if (dynamicPayload && window.QRCode) {
-          currentGeneratedQrDataUrl = await QRCode.toDataURL(dynamicPayload, { width: 320, margin: 2 });
-          qrImgEl.src = currentGeneratedQrDataUrl;
-          autoBadge.classList.remove('hidden');
-        } else {
-          currentGeneratedQrDataUrl = settings.qrImage;
-          qrImgEl.src = settings.qrImage;
-          autoBadge.classList.add('hidden');
-        }
+      const dynamicPayload = settings.qrPayload ? injectDuitNowAmount(settings.qrPayload, grandTotal) : null;
+      if (dynamicPayload) {
+        currentGeneratedQrDataUrl = generateQrDataUrl(dynamicPayload);
+        qrImgEl.src = currentGeneratedQrDataUrl;
+        autoBadge.classList.remove('hidden');
       } else {
         currentGeneratedQrDataUrl = settings.qrImage;
         qrImgEl.src = settings.qrImage;
@@ -1505,12 +1612,14 @@
       document.getElementById('admin-qr-image').value = settings.qrImage || "";
       const qrPrev = document.getElementById('admin-qr-preview');
       const qrStatus = document.getElementById('admin-qr-status');
-      if (settings.qrImage) {
+      if (settings.qrPayload && settings.qrPayload.trim().startsWith('000201')) {
+        qrPrev.src = settings.qrImage || generateQrDataUrl(settings.qrPayload.trim());
+        qrPrev.classList.remove('hidden');
+        qrStatus.textContent = "✅ DuitNow QR Auto-Amount aktif!";
+      } else if (settings.qrImage) {
         qrPrev.src = settings.qrImage;
         qrPrev.classList.remove('hidden');
-        qrStatus.textContent = settings.qrPayload
-          ? "✅ DuitNow QR Auto-Amount aktif!"
-          : "ℹ️ QR Statik disimpan (muat naik gambar lebih jelas untuk Auto-Amount).";
+        qrStatus.textContent = "ℹ️ QR Statik disimpan (muat naik semula gambar QR atau tampal kod EMVCo untuk Auto-Amount).";
       } else {
         qrPrev.classList.add('hidden');
         qrStatus.textContent = "Belum ada QR dimuat naik.";
@@ -1604,10 +1713,13 @@
     function handleAdminQrUpload(event) {
       const file = event.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
+      const statusEl = document.getElementById('admin-qr-status');
+      statusEl.textContent = "⏳ Membaca kod DuitNow QR...";
+
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
-        img.onload = function() {
+        img.onload = async function() {
           const canvas = document.createElement('canvas');
           const maxSize = 800;
           let w = img.width, h = img.height;
@@ -1619,32 +1731,19 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
 
-          const imgData = ctx.getImageData(0, 0, w, h);
-const d = imgData.data;
-const bwData = new Uint8ClampedArray(d.length);
-for (let i = 0; i < d.length; i += 4) {
-  const avg = (d[i] + d[i + 1] + d[i + 2]) / 3;
-  const v = avg < 185 ? 0 : 255;
-  bwData[i] = v;
-  bwData[i + 1] = v;
-  bwData[i + 2] = v;
-  bwData[i + 3] = 255;
-}
-const decoded = window.jsQR ? (jsQR(bwData, w, h) || jsQR(d, w, h)) : null;
-
           const dataUrl = canvas.toDataURL('image/png');
           document.getElementById('admin-qr-image').value = dataUrl;
           const prev = document.getElementById('admin-qr-preview');
           prev.src = dataUrl;
           prev.classList.remove('hidden');
 
-          const statusEl = document.getElementById('admin-qr-status');
-          if (decoded && decoded.data && decoded.data.startsWith('000201')) {
-            document.getElementById('admin-qr-payload').value = decoded.data;
-            statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Auto-Amount sedia digunakan.";
+          const decodedData = await decodeQrFromImage(img);
+          if (decodedData && decodedData.startsWith('000201')) {
+            document.getElementById('admin-qr-payload').value = decodedData;
+            statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Klik Simpan untuk aktifkan Auto-Lock.";
           } else {
             document.getElementById('admin-qr-payload').value = "";
-            statusEl.textContent = "⚠️ QR dibaca sebagai gambar statik. Klik Simpan untuk guna.";
+            statusEl.textContent = "⚠️ Kod EMVCo gagal dibaca dari gambar ini. Sila imbas QR guna QR Scanner & tampal kod 000201... di bawah.";
           }
         };
         img.src = e.target.result;
@@ -1653,17 +1752,20 @@ const decoded = window.jsQR ? (jsQR(bwData, w, h) || jsQR(d, w, h)) : null;
     }
 
     async function saveAdminQr() {
+      const payload = document.getElementById('admin-qr-payload').value.trim();
+      const qrImage = document.getElementById('admin-qr-image').value;
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
         body: JSON.stringify({
-          qrPayload: document.getElementById('admin-qr-payload').value,
-          qrImage: document.getElementById('admin-qr-image').value
+          qrPayload: payload,
+          qrImage: qrImage
         })
       });
       if (res.ok) {
         await loadDataFromAPI();
-        showToast("DuitNow QR berjaya disimpan!");
+        openAdminDashboard();
+        showToast(payload.startsWith('000201') ? "DuitNow QR Auto-Lock berjaya disimpan!" : "DuitNow QR berjaya disimpan!");
       }
     }
 
