@@ -8,6 +8,10 @@
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QR Decoder (jsQR) & QR Generator (qrcode) untuk DuitNow Auto-Amount -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -119,27 +123,27 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         
-        <!-- Left Copywriting -->
+        <!-- Left Copywriting (Editable by Admin) -->
         <div class="lg:col-span-6 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 bg-lestari/15 border border-lestari/30 text-green-400 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full mb-5">
             <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-            100% Daging Segar Tempatan • Dibakar Panas Bila Dipesan
+            <span id="hero-badge-text">100% Daging Segar Tempatan • Dibakar Panas Bila Dipesan</span>
           </div>
 
           <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.08] tracking-tight mb-5">
-            Gigitan Pertama Terus <span class="text-transparent bg-clip-text bg-gradient-to-r from-flame to-ember">Meleleh & Padu.</span>
+            <span id="hero-title-start">Gigitan Pertama Terus</span> <span id="hero-title-highlight" class="text-transparent bg-clip-text bg-gradient-to-r from-flame to-ember">Meleleh & Padu.</span>
           </h1>
 
-          <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
-            Lupakan burger kering dan sejuk. Di <strong class="text-white">Burger Lestari</strong>, setiap patty daging <em>smash</em> diperap segar, diapit roti brioche mentega lembut, dan disiram Sos Lestari rahsia buatan sendiri.
+          <p id="hero-desc-text" class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+            Lupakan burger kering dan sejuk. Di Burger Lestari, setiap patty daging smash diperap segar, diapit roti brioche mentega lembut, dan disiram Sos Lestari rahsia buatan sendiri.
           </p>
 
           <!-- Primary & Secondary CTA -->
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
-            <a href="#menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-flame to-ember hover:brightness-110 text-charcoal font-extrabold text-base px-7 py-4 rounded-xl shadow-xl shadow-ember/25 transition transform hover:-translate-y-0.5">
+            <a id="hero-btn-primary" href="#menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-flame to-ember hover:brightness-110 text-charcoal font-extrabold text-base px-7 py-4 rounded-xl shadow-xl shadow-ember/25 transition transform hover:-translate-y-0.5">
               Pesan Sekarang 🔥
             </a>
-            <a href="#promo" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface hover:bg-stone-800 border border-white/15 text-white font-semibold text-base px-7 py-4 rounded-xl transition">
+            <a id="hero-btn-secondary" href="#promo" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-surface hover:bg-stone-800 border border-white/15 text-white font-semibold text-base px-7 py-4 rounded-xl transition">
               Promo 3 Burger Biasa RM10
             </a>
           </div>
@@ -147,16 +151,16 @@
           <!-- Trust Proof Bar -->
           <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-md mx-auto lg:mx-0 text-left">
             <div>
-              <p class="font-display font-extrabold text-xl sm:text-2xl text-flame">4.9/5 ⭐</p>
-              <p class="text-xs text-stone-400">1,200+ Ulasan</p>
+              <p id="hero-stat1-val" class="font-display font-extrabold text-xl sm:text-2xl text-flame">4.9/5 ⭐</p>
+              <p id="hero-stat1-lbl" class="text-xs text-stone-400">1,200+ Ulasan</p>
             </div>
             <div>
-              <p class="font-display font-extrabold text-xl sm:text-2xl text-white">15 Minit</p>
-              <p class="text-xs text-stone-400">Siap Panas-Panas</p>
+              <p id="hero-stat2-val" class="font-display font-extrabold text-xl sm:text-2xl text-white">15 Minit</p>
+              <p id="hero-stat2-lbl" class="text-xs text-stone-400">Siap Panas-Panas</p>
             </div>
             <div>
-              <p class="font-display font-extrabold text-xl sm:text-2xl text-green-400">100%</p>
-              <p class="text-xs text-stone-400">Halal & Segar</p>
+              <p id="hero-stat3-val" class="font-display font-extrabold text-xl sm:text-2xl text-green-400">100%</p>
+              <p id="hero-stat3-lbl" class="text-xs text-stone-400">Halal & Segar</p>
             </div>
           </div>
         </div>
@@ -285,7 +289,7 @@
     </button>
   </div>
 
-  <!-- UNIFIED ITEM CUSTOMIZATION & EDIT MODAL (z-[60] supaya sentiasa di depan troli) -->
+  <!-- UNIFIED ITEM CUSTOMIZATION & EDIT MODAL -->
   <div id="item-modal-overlay" onclick="closeItemModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
     <div onclick="event.stopPropagation()" class="bg-charcoal border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-5 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -359,6 +363,53 @@
     </div>
   </div>
 
+  <!-- DUITNOW QR PAYMENT & UPLOAD RECEIPT MODAL -->
+  <div id="qr-modal-overlay" onclick="closeQrPaymentModal()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-charcoal border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-flame">Pembayaran DuitNow QR</span>
+          <h3 class="font-display font-extrabold text-xl text-white mt-0.5">Imbas & Muat Naik Resit</h3>
+        </div>
+        <button onclick="closeQrPaymentModal()" class="p-2 rounded-lg bg-surface hover:bg-stone-800 text-stone-300">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Amount Banner -->
+        <div class="bg-flame/15 border border-flame/40 rounded-2xl p-4 text-center">
+          <p class="text-xs font-semibold text-stone-300">Jumlah Perlu Dibayar</p>
+          <p id="qr-pay-amount" class="font-display font-black text-3xl text-flame mt-0.5">RM0.00</p>
+          <p id="qr-auto-badge" class="text-[11px] text-green-400 font-semibold mt-1 hidden">⚡ Amaun telah ditetapkan secara automatik di dalam QR</p>
+        </div>
+
+        <!-- QR Code Display -->
+        <div class="bg-white rounded-2xl p-4 flex flex-col items-center justify-center">
+          <img id="qr-display-img" src="" alt="DuitNow QR Burger Lestari" class="w-56 h-56 object-contain" />
+          <p class="text-[11px] font-bold text-stone-700 mt-2">Imbas menggunakan MAE / TNG / Aplikasi Bank</p>
+        </div>
+
+        <button type="button" onclick="downloadQrCode()" class="w-full bg-surface hover:bg-stone-800 border border-white/15 text-white font-bold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2">
+          <span>📥 Muat Turun Gambar QR</span>
+        </button>
+
+        <!-- Receipt Upload -->
+        <div class="bg-surface border border-white/10 rounded-2xl p-4 space-y-3">
+          <label for="receipt-file-input" class="block text-xs font-bold text-white">📸 Muat Naik Gambar Resit Pembayaran (Wajib)</label>
+          <input id="receipt-file-input" type="file" accept="image/*" onchange="handleReceiptUpload(event)" class="block w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-flame file:text-charcoal hover:file:bg-amber-400 cursor-pointer" />
+          <div id="receipt-preview-wrap" class="hidden pt-2">
+            <img id="receipt-preview-img" src="" alt="Pratonton Resit" class="w-full max-h-40 object-contain rounded-xl border border-white/10 bg-black" />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 bg-surface/90 border-t border-white/10 shrink-0">
+        <button id="qr-submit-wa-btn" onclick="submitQrOrderToWhatsApp()" class="w-full bg-lestari hover:bg-green-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-lestari/25 transition flex items-center justify-center gap-2">
+          <span>✅ Hantar Pesanan & Resit ke WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- SLIDE-OVER CART DRAWER & WHATSAPP CHECKOUT -->
   <div id="cart-overlay" onclick="toggleCart()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 transition-opacity"></div>
   <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-charcoal border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
@@ -372,13 +423,17 @@
 
     <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-    <div class="p-5 border-t border-white/10 bg-surface/80 space-y-3">
+    <div class="p-5 border-t border-white/10 bg-surface/80 space-y-2.5 overflow-y-auto max-h-[58vh]">
       <div class="flex justify-between text-sm text-stone-300">
         <span>Subtotal</span>
         <span id="cart-subtotal" class="font-bold text-white">RM0.00</span>
       </div>
+      <div id="cart-delivery-row" class="hidden flex justify-between text-sm text-stone-300">
+        <span id="cart-delivery-label">Caj Penghantaran</span>
+        <span id="cart-delivery-fee" class="font-bold text-flame">RM0.00</span>
+      </div>
       <div class="flex justify-between text-base font-extrabold text-white pb-2 border-b border-white/10">
-        <span>Anggaran Jumlah</span>
+        <span>Jumlah Keseluruhan</span>
         <span id="cart-total" class="text-flame text-xl">RM0.00</span>
       </div>
 
@@ -386,7 +441,7 @@
       
       <div>
         <select id="cust-method" onchange="handleMethodChange()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame"></select>
-        <p id="delivery-time-note" class="text-[11px] text-amber-400 mt-1.5 hidden"></p>
+        <p id="delivery-time-note" class="text-[11px] text-amber-400 mt-1 hidden"></p>
       </div>
 
       <!-- Pickup 24H Time Selector -->
@@ -398,16 +453,16 @@
         </div>
       </div>
 
-      <!-- Block Selector -->
+      <!-- Block Selector (Dynamic Fees) -->
       <div id="block-container" class="hidden">
-        <select id="cust-block" class="w-full bg-charcoal border border-flame/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame">
-          <option value="">-- Pilih Blok Penghantaran --</option>
-          <option value="Kasturi">Blok Kasturi</option>
-          <option value="Lembah">Blok Lembah</option>
-          <option value="Srikandi">Blok Srikandi</option>
-          <option value="Bukit Putera">Blok Bukit Putera</option>
-          <option value="Tuah">Blok Tuah</option>
-          <option value="Jebat">Blok Jebat</option>
+        <select id="cust-block" onchange="updateCartUI()" class="w-full bg-charcoal border border-flame/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame"></select>
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div>
+        <select id="cust-payment" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame">
+          <option value="DuitNow QR">📱 DuitNow QR (Auto-Amount + Resit)</option>
+          <option value="Tunai (COD / Pickup)">💵 Tunai (COD / Masa Pickup)</option>
         </select>
       </div>
 
@@ -446,7 +501,7 @@
       </div>
 
       <div class="p-5 sm:p-6 space-y-8">
-        <!-- 1. STORE STATUS & SETTINGS -->
+        <!-- 1. STORE STATUS & SYSTEM SETTINGS -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-4">
             <h3 class="font-display font-bold text-lg text-white">🏪 Status Operasi Kedai</h3>
@@ -489,7 +544,128 @@
           </div>
         </div>
 
-        <!-- 2. ADD / EDIT MENU FORM -->
+        <!-- 2. DUITNOW QR & DELIVERY FEES BY BLOCK -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- DuitNow QR Setup -->
+          <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-4">
+            <h3 class="font-display font-bold text-lg text-white">📱 Tetapan DuitNow QR (Auto-Amount)</h3>
+            <p class="text-xs text-stone-400">Muat naik gambar DuitNow QR asal anda (MAE/TNG/Bank). Sistem akan membaca kod EMVCo secara automatik supaya amaun bayaran pelanggan terisi sendiri.</p>
+            
+            <div class="bg-charcoal border border-white/15 rounded-xl p-3.5 flex items-center gap-4">
+              <img id="admin-qr-preview" src="" alt="Tiada QR" class="w-16 h-16 rounded-lg object-contain bg-white p-1 hidden shrink-0" />
+              <div class="flex-1 min-w-0">
+                <input id="admin-qr-file" type="file" accept="image/*" onchange="handleAdminQrUpload(event)" class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-flame file:text-charcoal hover:file:bg-amber-400 cursor-pointer" />
+                <p id="admin-qr-status" class="text-[11px] text-stone-400 mt-1.5">Belum ada QR dimuat naik.</p>
+              </div>
+            </div>
+            <input type="hidden" id="admin-qr-payload" value="" />
+            <input type="hidden" id="admin-qr-image" value="" />
+
+            <button onclick="saveAdminQr()" class="w-full bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm py-2.5 rounded-xl transition">
+              💾 Simpan DuitNow QR
+            </button>
+          </div>
+
+          <!-- Delivery Fees By Block -->
+          <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-4">
+            <h3 class="font-display font-bold text-lg text-white">🛵 Caj Penghantaran Mengikut Blok (RM)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Blok Kasturi (RM)</label>
+                <input id="fee-Kasturi" type="number" step="0.50" min="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Blok Lembah (RM)</label>
+                <input id="fee-Lembah" type="number" step="0.50" min="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Blok Srikandi (RM)</label>
+                <input id="fee-Srikandi" type="number" step="0.50" min="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Blok Bukit Putera (RM)</label>
+                <input id="fee-Bukit Putera" type="number" step="0.50" min="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Blok Tuah (RM)</label>
+                <input id="fee-Tuah" type="number" step="0.50" min="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Blok Jebat (RM)</label>
+                <input id="fee-Jebat" type="number" step="0.50" min="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+            </div>
+            <button onclick="saveAdminBlockFees()" class="w-full bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm py-2.5 rounded-xl transition">
+              💾 Simpan Caj Blok
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. EDIT HERO SECTION (BAHAGIAN UTAMA WEBSITE) -->
+        <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-4">
+          <h3 class="font-display font-bold text-lg text-white">✏️ Edit Teks Halaman Utama (Hero)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-stone-400 mb-1">Teks Badge Atas (Hijau)</label>
+              <input id="admin-hero-badge" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-400 mb-1">Tajuk Utama (Putih)</label>
+              <input id="admin-hero-title1" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-400 mb-1">Tajuk Utama (Oren Highlight)</label>
+              <input id="admin-hero-title2" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-stone-400 mb-1">Deskripsi Ringkas</label>
+              <textarea id="admin-hero-desc" rows="2" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs text-stone-400 mb-1">Teks Butang Oren</label>
+              <input id="admin-hero-btn1" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-400 mb-1">Teks Butang Kedua</label>
+              <input id="admin-hero-btn2" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Stat 1 (Nilai)</label>
+                <input id="admin-hero-s1v" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Stat 1 (Label)</label>
+                <input id="admin-hero-s1l" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Stat 2 (Nilai)</label>
+                <input id="admin-hero-s2v" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Stat 2 (Label)</label>
+                <input id="admin-hero-s2l" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-1">
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Stat 3 (Nilai)</label>
+                <input id="admin-hero-s3v" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Stat 3 (Label)</label>
+                <input id="admin-hero-s3l" type="text" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-flame" />
+              </div>
+            </div>
+          </div>
+          <button onclick="saveAdminHero()" class="bg-flame hover:bg-amber-400 text-charcoal font-extrabold text-sm px-6 py-2.5 rounded-xl transition">
+            💾 Simpan Teks Halaman Utama
+          </button>
+        </div>
+
+        <!-- 4. ADD / EDIT MENU FORM -->
         <div class="bg-surface border border-white/10 rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
             <h3 id="admin-form-title" class="font-display font-bold text-lg text-white">➕ Tambah Menu Baru</h3>
@@ -524,7 +700,7 @@
           </button>
         </div>
 
-        <!-- 3. MENU LIST -->
+        <!-- 5. MENU LIST -->
         <div class="bg-surface border border-white/10 rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h3 class="font-display font-bold text-lg text-white">📋 Senarai Menu Semasa</h3>
@@ -538,7 +714,7 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION (z-[70] supaya sentiasa di atas semua pop-up) -->
+  <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed top-20 right-4 z-[70] bg-lestari text-white text-sm font-bold px-4 py-3 rounded-xl shadow-xl transform translate-y-[-20px] opacity-0 pointer-events-none transition duration-300">
     ✅ Ditambah ke troli!
   </div>
@@ -546,6 +722,7 @@
   <!-- JAVASCRIPT ENGINE (API CONNECTED) -->
   <script>
     const DEFAULT_BURGER_IMG = "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+    const BLOCK_NAMES = ["Kasturi", "Lembah", "Srikandi", "Bukit Putera", "Tuah", "Jebat"];
 
     const removeOptionsList = [
       { id: "no_sayur", label: "Tiada Sayur" },
@@ -567,7 +744,24 @@
       whatsapp: "60139361325",
       isOpen: true,
       closedMessage: "MAAF, KEDAI SEDANG DITUTUP • Pesanan ditutup buat sementara waktu",
-      deliveryMode: "auto"
+      deliveryMode: "auto",
+      qrPayload: "",
+      qrImage: "",
+      blockFees: { "Kasturi": 2, "Lembah": 2, "Srikandi": 2, "Bukit Putera": 2, "Tuah": 2, "Jebat": 2 },
+      heroContent: {
+        badge: "100% Daging Segar Tempatan • Dibakar Panas Bila Dipesan",
+        titleStart: "Gigitan Pertama Terus",
+        titleHighlight: "Meleleh & Padu.",
+        description: "Lupakan burger kering dan sejuk. Di Burger Lestari, setiap patty daging smash diperap segar, diapit roti brioche mentega lembut, dan disiram Sos Lestari rahsia buatan sendiri.",
+        btnPrimary: "Pesan Sekarang 🔥",
+        btnSecondary: "Promo 3 Burger Biasa RM10",
+        stat1Value: "4.9/5 ⭐",
+        stat1Label: "1,200+ Ulasan",
+        stat2Value: "15 Minit",
+        stat2Label: "Siap Panas-Panas",
+        stat3Value: "100%",
+        stat3Label: "Halal & Segar"
+      }
     };
     let menuItems = [];
     let cart = [];
@@ -583,7 +777,69 @@
     let selectedRemoves = [];
     let selectedExtras = [];
 
-    // FETCH LIVE DATA FROM MYSQL BACKEND
+    // QR PAYMENT STATE
+    let currentReceiptDataUrl = "";
+    let currentGeneratedQrDataUrl = "";
+
+    // ==================== EMVCo DUITNOW QR AUTO-AMOUNT ENGINE ====================
+    function crc16CCITT(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function injectDuitNowAmount(rawPayload, amount) {
+      if (!rawPayload || !rawPayload.startsWith('000201')) return null;
+      const tags = [];
+      let i = 0;
+      while (i < rawPayload.length) {
+        const tag = rawPayload.substring(i, i + 2);
+        const len = parseInt(rawPayload.substring(i + 2, i + 4), 10);
+        if (isNaN(len)) return null;
+        const val = rawPayload.substring(i + 4, i + 4 + len);
+        if (tag === '63') break; // Buang CRC lama
+        tags.push({ tag, val });
+        i += 4 + len;
+      }
+
+      const amountStr = Number(amount).toFixed(2);
+      const updatedTags = [];
+      let amountInserted = false;
+
+      for (const t of tags) {
+        if (t.tag === '01') {
+          // 12 = Dynamic QR
+          updatedTags.push({ tag: '01', val: '12' });
+        } else if (t.tag === '54') {
+          updatedTags.push({ tag: '54', val: amountStr });
+          amountInserted = true;
+        } else {
+          updatedTags.push(t);
+          if (t.tag === '53' && !amountInserted) {
+            updatedTags.push({ tag: '54', val: amountStr });
+            amountInserted = true;
+          }
+        }
+      }
+
+      if (!amountInserted) {
+        updatedTags.push({ tag: '54', val: amountStr });
+      }
+
+      let payloadNoCrc = updatedTags
+        .map(t => `${t.tag}${String(t.val.length).padStart(2, '0')}${t.val}`)
+        .join('') + '6304';
+
+      return payloadNoCrc + crc16CCITT(payloadNoCrc);
+    }
+
+    // ==================== FETCH LIVE DATA ====================
     async function loadDataFromAPI() {
       try {
         const res = await fetch('/api/data');
@@ -592,8 +848,11 @@
         settings = data.settings;
         menuItems = data.menuItems;
         applyStoreStatusUI();
+        applyHeroContentUI();
+        populateBlockDropdown();
         renderMenu();
         updateDeliveryAvailability();
+        updateCartUI();
         if (!document.getElementById('admin-dashboard-overlay').classList.contains('hidden')) {
           updateAdminStatusWidget();
           renderAdminMenuList();
@@ -604,7 +863,34 @@
       }
     }
 
-    // STORE STATUS BANNER UI
+    function applyHeroContentUI() {
+      const h = settings.heroContent || {};
+      if (h.badge) document.getElementById('hero-badge-text').textContent = h.badge;
+      if (h.titleStart) document.getElementById('hero-title-start').textContent = h.titleStart;
+      if (h.titleHighlight) document.getElementById('hero-title-highlight').textContent = h.titleHighlight;
+      if (h.description) document.getElementById('hero-desc-text').textContent = h.description;
+      if (h.btnPrimary) document.getElementById('hero-btn-primary').textContent = h.btnPrimary;
+      if (h.btnSecondary) document.getElementById('hero-btn-secondary').textContent = h.btnSecondary;
+      if (h.stat1Value) document.getElementById('hero-stat1-val').textContent = h.stat1Value;
+      if (h.stat1Label) document.getElementById('hero-stat1-lbl').textContent = h.stat1Label;
+      if (h.stat2Value) document.getElementById('hero-stat2-val').textContent = h.stat2Value;
+      if (h.stat2Label) document.getElementById('hero-stat2-lbl').textContent = h.stat2Label;
+      if (h.stat3Value) document.getElementById('hero-stat3-val').textContent = h.stat3Value;
+      if (h.stat3Label) document.getElementById('hero-stat3-lbl').textContent = h.stat3Label;
+    }
+
+    function populateBlockDropdown() {
+      const sel = document.getElementById('cust-block');
+      const currentVal = sel.value;
+      const fees = settings.blockFees || {};
+      sel.innerHTML = `<option value="">-- Pilih Blok Penghantaran --</option>` +
+        BLOCK_NAMES.map(b => {
+          const fee = Number(fees[b] || 0);
+          return `<option value="${b}">Blok ${b} (+RM${fee.toFixed(2)})</option>`;
+        }).join('');
+      if (currentVal && BLOCK_NAMES.includes(currentVal)) sel.value = currentVal;
+    }
+
     function applyStoreStatusUI() {
       const banner = document.getElementById('store-status-banner');
       const dot = document.getElementById('store-status-dot');
@@ -617,7 +903,7 @@
         text.textContent = "KEDAI DIBUKA SEKARANG • Sedia Menerima Pesanan";
         waBtn.disabled = false;
         waBtn.classList.remove("opacity-50", "cursor-not-allowed");
-        waBtn.innerHTML = `<span>💬 Hantar Pesanan ke WhatsApp</span>`;
+        waBtn.innerHTML = `<span>💬 Teruskan Pesanan</span>`;
       } else {
         banner.className = "bg-red-600/25 border-b border-red-500/50 text-red-300 text-xs sm:text-sm font-bold text-center py-2.5 px-4 flex items-center justify-center gap-2";
         dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
@@ -842,7 +1128,30 @@
       closeItemModal();
     }
 
-    // CART OPERATIONS
+    // CART CALCULATIONS (INCLUDING DELIVERY FEE BY BLOCK)
+    function getCartTotals() {
+      const subtotal = cart.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
+      const method = document.getElementById('cust-method').value;
+      const block = document.getElementById('cust-block').value;
+      let deliveryFee = 0;
+
+      if (method === "Penghantaran (Delivery)" && block && subtotal > 0) {
+        if (subtotal >= 35) {
+          deliveryFee = 0;
+        } else {
+          deliveryFee = Number((settings.blockFees || {})[block] || 0);
+        }
+      }
+
+      return {
+        subtotal,
+        deliveryFee,
+        grandTotal: subtotal + deliveryFee,
+        isDelivery: method === "Penghantaran (Delivery)",
+        block
+      };
+    }
+
     function changeCartQty(index, delta) {
       if (!cart[index]) return;
       cart[index].qty += delta;
@@ -852,13 +1161,22 @@
 
     function updateCartUI() {
       const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
-      const subtotal = cart.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
+      const { subtotal, deliveryFee, grandTotal, isDelivery, block } = getCartTotals();
 
       document.getElementById('nav-cart-count').textContent = totalItems;
       document.getElementById('mobile-bar-count').textContent = totalItems;
-      document.getElementById('mobile-bar-total').textContent = `RM${subtotal.toFixed(2)}`;
+      document.getElementById('mobile-bar-total').textContent = `RM${grandTotal.toFixed(2)}`;
       document.getElementById('cart-subtotal').textContent = `RM${subtotal.toFixed(2)}`;
-      document.getElementById('cart-total').textContent = `RM${subtotal.toFixed(2)}`;
+      document.getElementById('cart-total').textContent = `RM${grandTotal.toFixed(2)}`;
+
+      const delRow = document.getElementById('cart-delivery-row');
+      if (isDelivery && block && subtotal > 0) {
+        delRow.classList.remove('hidden');
+        document.getElementById('cart-delivery-label').textContent = `Caj Penghantaran (Blok ${block})`;
+        document.getElementById('cart-delivery-fee').textContent = subtotal >= 35 ? "PERCUMA" : `RM${deliveryFee.toFixed(2)}`;
+      } else {
+        delRow.classList.add('hidden');
+      }
 
       const freeMsg = document.getElementById('free-delivery-msg');
       if (subtotal >= 35) {
@@ -951,21 +1269,16 @@
       const isDelivery = document.getElementById('cust-method').value === "Penghantaran (Delivery)";
       document.getElementById('block-container').classList.toggle('hidden', !isDelivery);
       document.getElementById('pickup-time-container').classList.toggle('hidden', isDelivery);
+      updateCartUI();
     }
 
-    function checkoutWhatsApp() {
-      if (!settings.isOpen) return alert("Maaf, kedai sedang ditutup buat sementara waktu.");
-      if (cart.length === 0) return alert("Sila pilih sekurang-kurangnya satu menu sebelum membuat pesanan.");
-
+    // ==================== CHECKOUT & DUITNOW QR FLOW ====================
+    function buildWhatsAppMessage(receiptUrl = "") {
       const name = document.getElementById('cust-name').value.trim() || "Pelanggan Burger Lestari";
       const method = document.getElementById('cust-method').value;
-      const block = document.getElementById('cust-block').value;
+      const payment = document.getElementById('cust-payment').value;
       const pickupTime24H = `${document.getElementById('pickup-hour').value}:${document.getElementById('pickup-minute').value}`;
-      const total = cart.reduce((sum, i) => sum + (i.unitPrice * i.qty), 0);
-
-      if (method === "Penghantaran (Delivery)" && !block) {
-        return alert("Sila pilih blok penghantaran anda dahulu.");
-      }
+      const { subtotal, deliveryFee, grandTotal, block } = getCartTotals();
 
       let message = `Halo *Burger Lestari*! 🍔 Saya ingin membuat pesanan:%0A%0A`;
       cart.forEach((item, idx) => {
@@ -974,14 +1287,156 @@
         if (item.extraLabels?.length) message += `   - Tambah: ${encodeURIComponent(item.extraLabels.join(', '))}%0A`;
       });
 
-      message += `%0A*Anggaran Jumlah:* RM${total.toFixed(2)}`;
-      if (total >= 35) message += ` (Layak Free Delivery! 🎉)`;
+      message += `%0A*Subtotal:* RM${subtotal.toFixed(2)}`;
+      if (method === "Penghantaran (Delivery)") {
+        message += `%0A*Caj Penghantaran (Blok ${encodeURIComponent(block)}):* ${subtotal >= 35 ? 'PERCUMA 🎉' : 'RM' + deliveryFee.toFixed(2)}`;
+      }
+      message += `%0A*Jumlah Keseluruhan:* RM${grandTotal.toFixed(2)}`;
       message += `%0A%0A*Nama:* ${encodeURIComponent(name)}`;
       message += `%0A*Kaedah:* ${encodeURIComponent(method)}`;
       if (method === "Penghantaran (Delivery)") message += `%0A*Blok:* ${encodeURIComponent(block)}`;
       else message += `%0A*Masa Pickup (24H):* ${encodeURIComponent(pickupTime24H)}`;
+      message += `%0A*Bayaran:* ${encodeURIComponent(payment)}`;
+      if (receiptUrl) {
+        message += `%0A*Resit Pembayaran:* ${encodeURIComponent(receiptUrl)}`;
+      }
+      return message;
+    }
 
-      window.open(`https://wa.me/${settings.whatsapp}?text=${message}`, '_blank');
+    async function checkoutWhatsApp() {
+      if (!settings.isOpen) return alert("Maaf, kedai sedang ditutup buat sementara waktu.");
+      if (cart.length === 0) return alert("Sila pilih sekurang-kurangnya satu menu sebelum membuat pesanan.");
+
+      const method = document.getElementById('cust-method').value;
+      const block = document.getElementById('cust-block').value;
+      const payment = document.getElementById('cust-payment').value;
+
+      if (method === "Penghantaran (Delivery)" && !block) {
+        return alert("Sila pilih blok penghantaran anda dahulu.");
+      }
+
+      if (payment === "DuitNow QR") {
+        if (!settings.qrPayload && !settings.qrImage) {
+          return alert("DuitNow QR belum ditetapkan oleh peniaga. Sila pilih Tunai atau maklumkan peniaga.");
+        }
+        await openQrPaymentModal();
+        return;
+      }
+
+      // Tunai (terus ke WhatsApp)
+      const msg = buildWhatsAppMessage();
+      window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+    }
+
+    async function openQrPaymentModal() {
+      const { grandTotal } = getCartTotals();
+      currentReceiptDataUrl = "";
+      document.getElementById('receipt-file-input').value = "";
+      document.getElementById('receipt-preview-wrap').classList.add('hidden');
+      document.getElementById('qr-pay-amount').textContent = `RM${grandTotal.toFixed(2)}`;
+
+      const autoBadge = document.getElementById('qr-auto-badge');
+      const qrImgEl = document.getElementById('qr-display-img');
+
+      if (settings.qrPayload) {
+        const dynamicPayload = injectDuitNowAmount(settings.qrPayload, grandTotal);
+        if (dynamicPayload && window.QRCode) {
+          currentGeneratedQrDataUrl = await QRCode.toDataURL(dynamicPayload, { width: 320, margin: 2 });
+          qrImgEl.src = currentGeneratedQrDataUrl;
+          autoBadge.classList.remove('hidden');
+        } else {
+          currentGeneratedQrDataUrl = settings.qrImage;
+          qrImgEl.src = settings.qrImage;
+          autoBadge.classList.add('hidden');
+        }
+      } else {
+        currentGeneratedQrDataUrl = settings.qrImage;
+        qrImgEl.src = settings.qrImage;
+        autoBadge.classList.add('hidden');
+      }
+
+      document.getElementById('qr-modal-overlay').classList.remove('hidden');
+    }
+
+    function closeQrPaymentModal() {
+      document.getElementById('qr-modal-overlay').classList.add('hidden');
+    }
+
+    function downloadQrCode() {
+      if (!currentGeneratedQrDataUrl) return;
+      const a = document.createElement('a');
+      a.href = currentGeneratedQrDataUrl;
+      a.download = `DuitNow-QR-Burger-Lestari.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Gambar QR berjaya dimuat turun!");
+    }
+
+    function handleReceiptUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSize = 900;
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          currentReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('receipt-preview-img').src = currentReceiptDataUrl;
+          document.getElementById('receipt-preview-wrap').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitQrOrderToWhatsApp() {
+      if (!currentReceiptDataUrl) {
+        return alert("Sila muat naik gambar resit pembayaran dahulu sebelum menghantar pesanan.");
+      }
+
+      const btn = document.getElementById('qr-submit-wa-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span>⏳ Menyimpan Resit...</span>`;
+
+      try {
+        const name = document.getElementById('cust-name').value.trim() || "Pelanggan Burger Lestari";
+        const { grandTotal } = getCartTotals();
+        const summary = cart.map((i, idx) => `${idx + 1}. ${i.name} (x${i.qty})`).join('\n');
+
+        const res = await fetch('/api/receipts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: name,
+            totalAmount: grandTotal,
+            orderSummary: summary,
+            receiptImage: currentReceiptDataUrl
+          })
+        });
+
+        if (!res.ok) throw new Error('Gagal simpan resit');
+        const data = await res.json();
+        const receiptUrl = `${window.location.origin}/resit/${data.id}`;
+
+        const msg = buildWhatsAppMessage(receiptUrl);
+        closeQrPaymentModal();
+        window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+      } catch (err) {
+        console.error(err);
+        alert("Gagal menyimpan resit. Sila cuba lagi.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>✅ Hantar Pesanan & Resit ke WhatsApp</span>`;
+      }
     }
 
     function toggleCart() {
@@ -1041,6 +1496,45 @@
       document.getElementById('admin-wa-input').value = settings.whatsapp;
       document.getElementById('admin-delivery-mode').value = settings.deliveryMode;
       document.getElementById('admin-new-pin').value = "";
+
+      // QR fields
+      document.getElementById('admin-qr-payload').value = settings.qrPayload || "";
+      document.getElementById('admin-qr-image').value = settings.qrImage || "";
+      const qrPrev = document.getElementById('admin-qr-preview');
+      const qrStatus = document.getElementById('admin-qr-status');
+      if (settings.qrImage) {
+        qrPrev.src = settings.qrImage;
+        qrPrev.classList.remove('hidden');
+        qrStatus.textContent = settings.qrPayload
+          ? "✅ DuitNow QR Auto-Amount aktif!"
+          : "ℹ️ QR Statik disimpan (muat naik gambar lebih jelas untuk Auto-Amount).";
+      } else {
+        qrPrev.classList.add('hidden');
+        qrStatus.textContent = "Belum ada QR dimuat naik.";
+      }
+
+      // Block fees
+      const fees = settings.blockFees || {};
+      BLOCK_NAMES.forEach(b => {
+        const inp = document.getElementById(`fee-${b}`);
+        if (inp) inp.value = Number(fees[b] || 0).toFixed(2);
+      });
+
+      // Hero content
+      const h = settings.heroContent || {};
+      document.getElementById('admin-hero-badge').value = h.badge || "";
+      document.getElementById('admin-hero-title1').value = h.titleStart || "";
+      document.getElementById('admin-hero-title2').value = h.titleHighlight || "";
+      document.getElementById('admin-hero-desc').value = h.description || "";
+      document.getElementById('admin-hero-btn1').value = h.btnPrimary || "";
+      document.getElementById('admin-hero-btn2').value = h.btnSecondary || "";
+      document.getElementById('admin-hero-s1v').value = h.stat1Value || "";
+      document.getElementById('admin-hero-s1l').value = h.stat1Label || "";
+      document.getElementById('admin-hero-s2v').value = h.stat2Value || "";
+      document.getElementById('admin-hero-s2l').value = h.stat2Label || "";
+      document.getElementById('admin-hero-s3v').value = h.stat3Value || "";
+      document.getElementById('admin-hero-s3l').value = h.stat3Label || "";
+
       updateAdminStatusWidget();
       renderAdminMenuList();
       document.getElementById('admin-dashboard-overlay').classList.remove('hidden');
@@ -1103,7 +1597,107 @@
       }
     }
 
-    // MUAT NAIK & MAMPATKAN GAMBAR DARI PERANTI
+    // MUAT NAIK & DEKOD DUITNOW QR DI ADMIN
+    function handleAdminQrUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxSize = 800;
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+          }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const decoded = window.jsQR ? jsQR(imgData.data, w, h) : null;
+
+          const dataUrl = canvas.toDataURL('image/png');
+          document.getElementById('admin-qr-image').value = dataUrl;
+          const prev = document.getElementById('admin-qr-preview');
+          prev.src = dataUrl;
+          prev.classList.remove('hidden');
+
+          const statusEl = document.getElementById('admin-qr-status');
+          if (decoded && decoded.data && decoded.data.startsWith('000201')) {
+            document.getElementById('admin-qr-payload').value = decoded.data;
+            statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Auto-Amount sedia digunakan.";
+          } else {
+            document.getElementById('admin-qr-payload').value = "";
+            statusEl.textContent = "⚠️ QR dibaca sebagai gambar statik. Klik Simpan untuk guna.";
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAdminQr() {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify({
+          qrPayload: document.getElementById('admin-qr-payload').value,
+          qrImage: document.getElementById('admin-qr-image').value
+        })
+      });
+      if (res.ok) {
+        await loadDataFromAPI();
+        showToast("DuitNow QR berjaya disimpan!");
+      }
+    }
+
+    async function saveAdminBlockFees() {
+      const blockFees = {};
+      BLOCK_NAMES.forEach(b => {
+        const val = parseFloat(document.getElementById(`fee-${b}`).value);
+        blockFees[b] = isNaN(val) || val < 0 ? 0 : val;
+      });
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify({ blockFees })
+      });
+      if (res.ok) {
+        await loadDataFromAPI();
+        showToast("Caj penghantaran blok berjaya disimpan!");
+      }
+    }
+
+    async function saveAdminHero() {
+      const heroContent = {
+        badge: document.getElementById('admin-hero-badge').value.trim(),
+        titleStart: document.getElementById('admin-hero-title1').value.trim(),
+        titleHighlight: document.getElementById('admin-hero-title2').value.trim(),
+        description: document.getElementById('admin-hero-desc').value.trim(),
+        btnPrimary: document.getElementById('admin-hero-btn1').value.trim(),
+        btnSecondary: document.getElementById('admin-hero-btn2').value.trim(),
+        stat1Value: document.getElementById('admin-hero-s1v').value.trim(),
+        stat1Label: document.getElementById('admin-hero-s1l').value.trim(),
+        stat2Value: document.getElementById('admin-hero-s2v').value.trim(),
+        stat2Label: document.getElementById('admin-hero-s2l').value.trim(),
+        stat3Value: document.getElementById('admin-hero-s3v').value.trim(),
+        stat3Label: document.getElementById('admin-hero-s3l').value.trim()
+      };
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
+        body: JSON.stringify({ heroContent })
+      });
+      if (res.ok) {
+        await loadDataFromAPI();
+        showToast("Teks Halaman Utama berjaya dikemas kini!");
+      }
+    }
+
+    // MUAT NAIK & MAMPATKAN GAMBAR MENU DARI PERANTI
     function handleAdminImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
