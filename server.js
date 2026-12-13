@@ -1,12 +1,27 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
 const path = require('path');
+const Jimp = require('jimp');
+const jsQR = require('jsqr');
+const {
+  QRCodeReader,
+  RGBLuminanceSource,
+  BinaryBitmap,
+  HybridBinarizer,
+  GlobalHistogramBinarizer,
+  DecodeHintType
+} = require('@zxing/library');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Sediakan jsQR terus dari pelayan (elak ralat CDN 404 di browser)
+app.get('/vendor/jsQR.js', (req, res) => {
+  res.sendFile(require.resolve('jsqr'));
+});
 
 // Sambungan ke Railway MySQL (pecahkan URL supaya allowPublicKeyRetrieval berfungsi)
 const dbUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
@@ -97,6 +112,290 @@ const defaultMenuItems = [
   { id: 17, name: 'Benjo Double Special', category: 'benjo', price: 6.00, badge: '⭐ Padu', desc: 'Benjo Double gaya special dengan tekstur telur yang lebih tebal, lembut & bersos.', img: 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=600&q=80', available: true },
   { id: 18, name: 'Benjo Double Special Cheese', category: 'benjo', price: 7.00, badge: '🧀 Lengkap & Lemak', desc: 'Benjo Double Special lengkap bersama keju cheddar cair & limpahan sos Burger Lestari.', img: 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=600&q=80', available: true }
 ];
+
+// ==================== SERVER-SIDE LOCAL QR DECODER ENGINE ====================
+function tryDecodeRGBA(rgba, w, h) {
+  const clamped = rgba instanceof Uint8ClampedArray
+    ? rgba
+    : new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength);
+
+  const jRes = jsQR(clamped, w, h, { inversionAttempts: 'attemptBoth' });
+  if (jRes && jRes.data) return jRes.data.trim();
+
+  try {
+    const luminances = new Uint8ClampedArray(w * h);
+    for (let i = 0, p = 0; i < clamped.length; i += 4, p++) {
+      luminances[p] = (clamped[i] + 2 * clamped[i + 1] + clamped[i + 2]) >> 2;
+    }
+    const hints = new Map();
+    hints.set(DecodeHintType.TRY_HARDER, true);
+    const source = new RGBLuminanceSource(luminances, w, h);
+    const reader = new QRCodeReader();
+
+    try {
+      const r1 = reader.decode(new BinaryBitmap(new HybridBinarizer(source)), hints);
+      if (r1 && r1.getText()) return r1.getText().trim();
+    } catch {}
+
+    try {
+      const r2 = reader.decode(new BinaryBitmap(new GlobalHistogramBinarizer(source)), hints);
+      if (r2 && r2.getText()) return r2.getText().trim();
+    } catch {}
+  } catch {}
+
+  return null;
+}
+
+function findLargestSegment(counts, maxGap, minLen) {
+  let best = null;
+  let start = -1;
+  let lastNonZero = -1;
+  let sum = 0;
+
+  for (let i = 0; i < counts.length; i++) {
+    if (counts[i] >= 3) {
+      if (start === -1) start = i;
+      lastNonZero = i;
+      sum += counts[i];
+    } else if (start !== -1 && (i - lastNonZero) > maxGap) {
+      const len = lastNonZero - start + 1;
+      if (len >= minLen && (!best || sum > best.sum)) {
+        best = { start, end: lastNonZero, sum };
+      }
+      start = -1;
+      lastNonZero = -1;
+      sum = 0;
+    }
+  }
+  if (start !== -1) {
+    const len = lastNonZero - start + 1;
+    if (len >= minLen && (!best || sum > best.sum)) {
+      best = { start, end: lastNonZero, sum };
+    }
+  }
+  return best;
+}
+
+function findLargestPinkBox(mask, sw, sh) {
+  const rowCounts = new Int32Array(sh);
+  for (let y = 0; y < sh; y++) {
+    const row = y * sw;
+    let c = 0;
+    for (let x = 0; x < sw; x++) if (mask[row + x]) c++;
+    rowCounts[y] = c;
+  }
+
+  const vSeg = findLargestSegment(rowCounts, Math.max(10, Math.round(sh * 0.015)), 40);
+  if (!vSeg) return null;
+
+  const colCounts = new Int32Array(sw);
+  for (let y = vSeg.start; y <= vSeg.end; y++) {
+    const row = y * sw;
+    for (let x = 0; x < sw; x++) if (mask[row + x]) colCounts[x]++;
+  }
+
+  const hSeg = findLargestSegment(colCounts, Math.max(10, Math.round(sw * 0.015)), 40);
+  if (!hSeg) return null;
+
+  return { minX: hSeg.start, maxX: hSeg.end, minY: vSeg.start, maxY: vSeg.end };
+}
+
+function stripOuterPinkFrame(mask, sw, minX, minY, maxX, maxY) {
+  const bw = maxX - minX + 1;
+  const bh = maxY - minY + 1;
+  const my1 = minY + Math.round(bh * 0.15);
+  const my2 = maxY - Math.round(bh * 0.15);
+  const mSpanY = Math.max(1, my2 - my1 + 1);
+
+  let ix1 = minX;
+  let sawLeft = false;
+  const leftLimit = minX + Math.round(bw * 0.22);
+  for (let x = minX; x <= leftLimit; x++) {
+    let c = 0;
+    for (let y = my1; y <= my2; y++) if (mask[y * sw + x]) c++;
+    const dens = c / mSpanY;
+    if (dens > 0.65) sawLeft = true;
+    else if (sawLeft && dens < 0.05) { ix1 = x; break; }
+  }
+
+  let ix2 = maxX;
+  let sawRight = false;
+  const rightLimit = maxX - Math.round(bw * 0.22);
+  for (let x = maxX; x >= rightLimit; x--) {
+    let c = 0;
+    for (let y = my1; y <= my2; y++) if (mask[y * sw + x]) c++;
+    const dens = c / mSpanY;
+    if (dens > 0.65) sawRight = true;
+    else if (sawRight && dens < 0.05) { ix2 = x; break; }
+  }
+
+  const innerW = Math.max(1, ix2 - ix1 + 1);
+  const mx1 = ix1 + Math.round(innerW * 0.15);
+  const mx2 = ix2 - Math.round(innerW * 0.15);
+  const mSpanX = Math.max(1, mx2 - mx1 + 1);
+
+  let iy1 = minY;
+  let sawTop = false;
+  const topLimit = minY + Math.round(bh * 0.22);
+  for (let y = minY; y <= topLimit; y++) {
+    let c = 0;
+    const row = y * sw;
+    for (let x = mx1; x <= mx2; x++) if (mask[row + x]) c++;
+    const dens = c / mSpanX;
+    if (dens > 0.65) sawTop = true;
+    else if (sawTop && dens < 0.05) { iy1 = y; break; }
+  }
+
+  let iy2 = maxY;
+  let sawBottom = false;
+  const bottomLimit = maxY - Math.round(bh * 0.36);
+  for (let y = maxY; y >= bottomLimit; y--) {
+    let c = 0;
+    const row = y * sw;
+    for (let x = mx1; x <= mx2; x++) if (mask[row + x]) c++;
+    const dens = c / mSpanX;
+    if (dens > 0.50) sawBottom = true;
+    else if (sawBottom && dens < 0.05) { iy2 = y; break; }
+  }
+
+  let qx1 = ix2, qx2 = ix1, qy1 = iy2, qy2 = iy1;
+  for (let y = iy1; y <= iy2; y++) {
+    const row = y * sw;
+    for (let x = ix1; x <= ix2; x++) {
+      if (mask[row + x]) {
+        if (x < qx1) qx1 = x;
+        if (x > qx2) qx2 = x;
+        if (y < qy1) qy1 = y;
+        if (y > qy2) qy2 = y;
+      }
+    }
+  }
+
+  if (qx2 - qx1 < 30 || qy2 - qy1 < 30) return null;
+  return { x1: qx1, y1: qy1, x2: qx2, y2: qy2 };
+}
+
+function buildPaddedMaskRGBA(mask, sw, x1, y1, x2, y2) {
+  const cw = x2 - x1 + 1;
+  const ch = y2 - y1 + 1;
+  if (cw < 30 || ch < 30) return null;
+
+  const scale = cw < 320 ? 2 : 1;
+  const pad = 48;
+  const fw = cw * scale + pad * 2;
+  const fh = ch * scale + pad * 2;
+  const out = new Uint8ClampedArray(fw * fh * 4);
+  out.fill(255);
+
+  for (let y = 0; y < ch; y++) {
+    const srcRow = (y1 + y) * sw;
+    for (let x = 0; x < cw; x++) {
+      if (mask[srcRow + (x1 + x)]) {
+        for (let sy = 0; sy < scale; sy++) {
+          const dy = pad + y * scale + sy;
+          for (let sx = 0; sx < scale; sx++) {
+            const dx = pad + x * scale + sx;
+            const idx = (dy * fw + dx) * 4;
+            out[idx] = 0;
+            out[idx + 1] = 0;
+            out[idx + 2] = 0;
+            out[idx + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+  return { rgba: out, w: fw, h: fh };
+}
+
+function padRGBA(srcData, sw, sh, pad = 48) {
+  const fw = sw + pad * 2;
+  const fh = sh + pad * 2;
+  const out = new Uint8ClampedArray(fw * fh * 4);
+  out.fill(255);
+  for (let y = 0; y < sh; y++) {
+    const srcStart = y * sw * 4;
+    const dstStart = ((y + pad) * fw + pad) * 4;
+    out.set(srcData.subarray(srcStart, srcStart + sw * 4), dstStart);
+  }
+  return { rgba: out, w: fw, h: fh };
+}
+
+async function decodeQrBuffer(buffer) {
+  const baseImg = await Jimp.read(buffer);
+  const maxDims = [1200, 700, 450];
+
+  for (const maxDim of maxDims) {
+    const img = baseImg.clone();
+    if (img.bitmap.width > maxDim || img.bitmap.height > maxDim) {
+      img.scaleToFit(maxDim, maxDim);
+    }
+
+    const sw = img.bitmap.width;
+    const sh = img.bitmap.height;
+    const sd = img.bitmap.data;
+
+    // 1. Gambar asal dengan ruang putih (quiet zone)
+    const padded = padRGBA(sd, sw, sh, 48);
+    const directRes = tryDecodeRGBA(padded.rgba, padded.w, padded.h);
+    if (directRes) return directRes;
+
+    // 2. Penapis saluran hijau terus (sangat tepat untuk QR pink yang di-crop rapat)
+    const greenThresholds = [165, 130, 195];
+    for (const th of greenThresholds) {
+      const bw = new Uint8ClampedArray(padded.w * padded.h * 4);
+      for (let i = 0; i < padded.rgba.length; i += 4) {
+        const v = padded.rgba[i + 1] < th ? 0 : 255;
+        bw[i] = v; bw[i + 1] = v; bw[i + 2] = v; bw[i + 3] = 255;
+      }
+      const gRes = tryDecodeRGBA(bw, padded.w, padded.h);
+      if (gRes) return gRes;
+    }
+
+    // 3. Pengasingan kelompok warna pink terbesar (buang logo TNG/Maybank, teks & bingkai)
+    const pinkProfiles = [
+      { minR: 135, diff: 100, maxG: 135 },
+      { minR: 125, diff: 70,  maxG: 155 },
+      { minR: 145, diff: 125, maxG: 115 }
+    ];
+
+    for (const prof of pinkProfiles) {
+      const mask = new Uint8Array(sw * sh);
+      for (let y = 0; y < sh; y++) {
+        const row = y * sw;
+        for (let x = 0; x < sw; x++) {
+          const i = (row + x) * 4;
+          const r = sd[i], g = sd[i + 1];
+          if (r > prof.minR && (r - g) > prof.diff && g < prof.maxG) {
+            mask[row + x] = 1;
+          }
+        }
+      }
+
+      const box = findLargestPinkBox(mask, sw, sh);
+      if (!box) continue;
+
+      // 3A: Kotak kelompok pink penuh (Maybank poster & QR tanpa bingkai)
+      const fullCand = buildPaddedMaskRGBA(mask, sw, box.minX, box.minY, box.maxX, box.maxY);
+      if (fullCand) {
+        const res = tryDecodeRGBA(fullCand.rgba, fullCand.w, fullCand.h);
+        if (res) return res;
+      }
+
+      // 3B: Buang bingkai pink luar & bar "MALAYSIA NATIONAL QR" (poster TNG / MAE)
+      const inner = stripOuterPinkFrame(mask, sw, box.minX, box.minY, box.maxX, box.maxY);
+      if (inner) {
+        const innerCand = buildPaddedMaskRGBA(mask, sw, inner.x1, inner.y1, inner.x2, inner.y2);
+        if (innerCand) {
+          const res = tryDecodeRGBA(innerCand.rgba, innerCand.w, innerCand.h);
+          if (res) return res;
+        }
+      }
+    }
+  }
+
+  return null;
+}
 
 // Helper untuk tambah kolum baharu tanpa ralat jika sudah wujud
 async function ensureColumn(table, column, definition) {
@@ -367,33 +666,19 @@ app.post('/api/admin/login', async (req, res) => {
   }
 });
 
-// Dekod QR melalui pelayan (sandaran kuat untuk QR DuitNow padat / pink)
+// Dekod QR secara tempatan di pelayan (Jimp + jsQR + @zxing/library)
 app.post('/api/admin/decode-qr', requireAdmin, async (req, res) => {
   try {
-    const { images } = req.body;
-    const list = Array.isArray(images) ? images : [];
-
-    for (const dataUrl of list) {
-      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.includes(',')) continue;
-      const mime = dataUrl.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
-      const ext = mime === 'image/jpeg' ? 'qr.jpg' : 'qr.png';
-      const buffer = Buffer.from(dataUrl.split(',')[1], 'base64');
-      const form = new FormData();
-      form.append('file', new Blob([buffer], { type: mime }), ext);
-
-      const apiRes = await fetch('https://api.qrserver.com/v1/read-qr-code/', {
-        method: 'POST',
-        body: form
-      });
-      if (!apiRes.ok) continue;
-
-      const json = await apiRes.json();
-      const decoded = json?.[0]?.symbol?.[0]?.data;
-      if (decoded && decoded.trim()) {
-        return res.json({ success: true, data: decoded.trim() });
-      }
+    const { image } = req.body;
+    if (!image || typeof image !== 'string' || !image.includes(',')) {
+      return res.json({ success: false, data: '' });
     }
 
+    const buffer = Buffer.from(image.split(',')[1], 'base64');
+    const decoded = await decodeQrBuffer(buffer);
+    if (decoded) {
+      return res.json({ success: true, data: decoded });
+    }
     res.json({ success: false, data: '' });
   } catch (err) {
     console.error('Ralat dekod QR pelayan:', err);
