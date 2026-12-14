@@ -397,16 +397,18 @@
         <!-- Receipt Upload -->
         <div class="bg-surface border border-white/10 rounded-2xl p-4 space-y-3">
           <label for="receipt-file-input" class="block text-xs font-bold text-white">📸 Muat Naik Gambar Resit Pembayaran (Wajib)</label>
+          <p class="text-[11px] text-stone-400">Sistem akan menyemak amaun, status berjaya, tarikh/masa terkini & rujukan resit secara automatik sebelum menghantar pesanan.</p>
           <input id="receipt-file-input" type="file" accept="image/*" onchange="handleReceiptUpload(event)" class="block w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-flame file:text-charcoal hover:file:bg-amber-400 cursor-pointer" />
           <div id="receipt-preview-wrap" class="hidden pt-2">
             <img id="receipt-preview-img" src="" alt="Pratonton Resit" class="w-full max-h-40 object-contain rounded-xl border border-white/10 bg-black" />
           </div>
+          <div id="receipt-verify-status" class="hidden text-xs font-semibold rounded-xl p-3 border"></div>
         </div>
       </div>
 
       <div class="p-5 bg-surface/90 border-t border-white/10 shrink-0">
         <button id="qr-submit-wa-btn" onclick="submitQrOrderToWhatsApp()" class="w-full bg-lestari hover:bg-green-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-lestari/25 transition flex items-center justify-center gap-2">
-          <span>✅ Hantar Pesanan & Resit ke WhatsApp</span>
+          <span>✅ Sahkan Resit & Hantar ke WhatsApp</span>
         </button>
       </div>
     </div>
@@ -463,7 +465,7 @@
       <!-- Payment Method Selector -->
       <div>
         <select id="cust-payment" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame">
-          <option value="DuitNow QR">📱 DuitNow QR (Auto-Amount + Resit)</option>
+          <option value="DuitNow QR">📱 DuitNow QR (Semakan Resit Automatik)</option>
           <option value="Tunai (COD / Pickup)">💵 Tunai (COD / Masa Pickup)</option>
         </select>
       </div>
@@ -550,8 +552,8 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- DuitNow QR Setup -->
           <div class="bg-surface border border-white/10 rounded-2xl p-5 space-y-4">
-            <h3 class="font-display font-bold text-lg text-white">📱 Tetapan DuitNow QR (Auto-Amount)</h3>
-            <p class="text-xs text-stone-400">Muat naik gambar DuitNow QR asal anda (MAE/TNG/Bank). Sistem akan membaca kod EMVCo secara automatik supaya amaun bayaran pelanggan terisi sendiri.</p>
+            <h3 class="font-display font-bold text-lg text-white">📱 Tetapan DuitNow QR & Semakan Resit</h3>
+            <p class="text-xs text-stone-400">Muat naik gambar DuitNow QR asal anda (MAE/TNG/Bank) dan masukkan nama penerima pada resit untuk pengesahan automatik.</p>
             
             <div class="bg-charcoal border border-white/15 rounded-xl p-3.5 flex items-center gap-4">
               <img id="admin-qr-preview" src="" alt="Tiada QR" class="w-16 h-16 rounded-lg object-contain bg-white p-1 hidden shrink-0" />
@@ -563,6 +565,10 @@
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Kod Teks DuitNow EMVCo (Auto-isi atau Paste Manual)</label>
               <input id="admin-qr-payload" type="text" placeholder="000201010211..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-flame" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-400 mb-1">Nama Penerima pada Resit (Untuk Semakan AI)</label>
+              <input id="admin-qr-recipient" type="text" placeholder="Contoh: Kafe Lestari atau Raja Nur Amirul Hakimi" class="w-full bg-charcoal border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-flame" />
             </div>
             <input type="hidden" id="admin-qr-image" value="" />
 
@@ -752,6 +758,7 @@
       deliveryMode: "auto",
       qrPayload: "",
       qrImage: "",
+      qrRecipientName: "",
       blockFees: { "Kasturi": 2, "Lembah": 2, "Srikandi": 2, "Bukit Putera": 2, "Tuah": 2, "Jebat": 2 },
       heroContent: {
         badge: "100% Daging Segar Tempatan • Dibakar Panas Bila Dipesan",
@@ -786,7 +793,7 @@
     let currentReceiptDataUrl = "";
     let currentGeneratedQrDataUrl = "";
 
-    // ==================== EMVCo DUITNOW QR AUTO-AMOUNT ENGINE ====================
+    // ==================== EMVCo DUITNOW QR ENGINE ====================
     function crc16CCITT(str) {
       const bytes = new TextEncoder().encode(str);
       let crc = 0xFFFF;
@@ -799,12 +806,12 @@
       }
       return crc.toString(16).toUpperCase().padStart(4, '0');
     }
-    
-function isDuitNowPayload(str) {
+
+    function isDuitNowPayload(str) {
       if (!str || typeof str !== 'string') return false;
       return /^0002\d{2}/.test(str.trim());
     }
-    
+
     function injectDuitNowAmount(rawPayload, amount) {
       if (!rawPayload) return null;
       const clean = rawPayload.trim();
@@ -818,7 +825,7 @@ function isDuitNowPayload(str) {
         if (isNaN(len) || i + 4 + len > clean.length) return null;
         const val = clean.substring(i + 4, i + 4 + len);
         if (tag === '63') break; // Buang CRC lama
-       if (tag !== '54' && tag !== '82') {
+        if (tag !== '54') {
           tags.push({ tag, val });
         }
         i += 4 + len;
@@ -828,7 +835,7 @@ function isDuitNowPayload(str) {
       const updatedTags = [];
       let amountInserted = false;
 
-   for (const t of tags) {
+      for (const t of tags) {
         updatedTags.push(t);
         if (t.tag === '53' && !amountInserted) {
           updatedTags.push({ tag: '54', val: amountStr });
@@ -1125,7 +1132,7 @@ function isDuitNowPayload(str) {
       const origRes = await tryDecodeCanvas(origPadCanvas);
       if (origRes) return origRes;
 
-      // 2. Penapis saluran hijau pada gambar berbingkai putih (untuk QR pink rapat seperti qr tng.jpg)
+      // 2. Penapis saluran hijau pada gambar berbingkai putih
       const opData = opCtx.getImageData(0, 0, origPadCanvas.width, origPadCanvas.height).data;
       const bwCanvas = document.createElement('canvas');
       bwCanvas.width = origPadCanvas.width;
@@ -1144,7 +1151,7 @@ function isDuitNowPayload(str) {
         if (gRes) return gRes;
       }
 
-      // 3. Pengasingan kelompok warna pink terbesar (abaikan logo TNG/Maybank & teks)
+      // 3. Pengasingan kelompok warna pink terbesar
       const pinkProfiles = [
         { minR: 135, diff: 100, maxG: 135 },
         { minR: 125, diff: 70,  maxG: 155 },
@@ -1637,7 +1644,7 @@ function isDuitNowPayload(str) {
     }
 
     // ==================== CHECKOUT & DUITNOW QR FLOW ====================
-    function buildWhatsAppMessage(receiptUrl = "") {
+    function buildWhatsAppMessage(receiptUrl = "", refId = "") {
       const name = document.getElementById('cust-name').value.trim() || "Pelanggan Burger Lestari";
       const method = document.getElementById('cust-method').value;
       const payment = document.getElementById('cust-payment').value;
@@ -1662,6 +1669,8 @@ function isDuitNowPayload(str) {
       else message += `%0A*Masa Pickup (24H):* ${encodeURIComponent(pickupTime24H)}`;
       message += `%0A*Bayaran:* ${encodeURIComponent(payment)}`;
       if (receiptUrl) {
+        message += `%0A*Status Resit:* ✅ Disahkan Automatik`;
+        if (refId) message += `%0A*No. Rujukan:* ${encodeURIComponent(refId)}`;
         message += `%0A*Resit Pembayaran:* ${encodeURIComponent(receiptUrl)}`;
       }
       return message;
@@ -1692,25 +1701,46 @@ function isDuitNowPayload(str) {
       window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
     }
 
+    function setReceiptVerifyStatus(type, message) {
+      const box = document.getElementById('receipt-verify-status');
+      if (!message) {
+        box.classList.add('hidden');
+        box.textContent = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      if (type === 'error') {
+        box.className = "text-xs font-semibold rounded-xl p-3 border bg-red-600/20 border-red-500/40 text-red-300";
+      } else if (type === 'success') {
+        box.className = "text-xs font-semibold rounded-xl p-3 border bg-lestari/20 border-lestari/40 text-green-300";
+      } else {
+        box.className = "text-xs font-semibold rounded-xl p-3 border bg-flame/15 border-flame/40 text-amber-300";
+      }
+      box.textContent = message;
+    }
+
     async function openQrPaymentModal() {
       const { grandTotal } = getCartTotals();
       currentReceiptDataUrl = "";
       document.getElementById('receipt-file-input').value = "";
       document.getElementById('receipt-preview-wrap').classList.add('hidden');
+      setReceiptVerifyStatus('', '');
       document.getElementById('qr-pay-amount').textContent = `RM${grandTotal.toFixed(2)}`;
 
       const autoBadge = document.getElementById('qr-auto-badge');
       const qrImgEl = document.getElementById('qr-display-img');
 
-      const dynamicPayload = settings.qrPayload ? injectDuitNowAmount(settings.qrPayload, grandTotal) : null;
-      if (dynamicPayload) {
-        currentGeneratedQrDataUrl = generateQrDataUrl(dynamicPayload);
-        qrImgEl.src = currentGeneratedQrDataUrl;
-        autoBadge.classList.remove('hidden');
-      } else {
+      if (settings.qrImage) {
         currentGeneratedQrDataUrl = settings.qrImage;
         qrImgEl.src = settings.qrImage;
         autoBadge.classList.add('hidden');
+      } else if (settings.qrPayload) {
+        const dynamicPayload = injectDuitNowAmount(settings.qrPayload, grandTotal);
+        if (dynamicPayload) {
+          currentGeneratedQrDataUrl = generateQrDataUrl(dynamicPayload);
+          qrImgEl.src = currentGeneratedQrDataUrl;
+          autoBadge.classList.remove('hidden');
+        }
       }
 
       document.getElementById('qr-modal-overlay').classList.remove('hidden');
@@ -1734,11 +1764,12 @@ function isDuitNowPayload(str) {
     function handleReceiptUpload(event) {
       const file = event.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
+      setReceiptVerifyStatus('', '');
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const maxSize = 900;
+          const maxSize = 1200;
           let w = img.width, h = img.height;
           if (w > maxSize || h > maxSize) {
             if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
@@ -1747,7 +1778,7 @@ function isDuitNowPayload(str) {
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          currentReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          currentReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.85);
           document.getElementById('receipt-preview-img').src = currentReceiptDataUrl;
           document.getElementById('receipt-preview-wrap').classList.remove('hidden');
         };
@@ -1758,12 +1789,14 @@ function isDuitNowPayload(str) {
 
     async function submitQrOrderToWhatsApp() {
       if (!currentReceiptDataUrl) {
-        return alert("Sila muat naik gambar resit pembayaran dahulu sebelum menghantar pesanan.");
+        setReceiptVerifyStatus('error', '⚠️ Sila muat naik gambar resit pembayaran dahulu sebelum meneruskan.');
+        return;
       }
 
       const btn = document.getElementById('qr-submit-wa-btn');
       btn.disabled = true;
-      btn.innerHTML = `<span>⏳ Menyimpan Resit...</span>`;
+      btn.innerHTML = `<span>⏳ Mengesahkan Resit...</span>`;
+      setReceiptVerifyStatus('loading', '🔍 Sistem sedang menyemak amaun, status, masa & rujukan pada resit anda...');
 
       try {
         const name = document.getElementById('cust-name').value.trim() || "Pelanggan Burger Lestari";
@@ -1781,19 +1814,25 @@ function isDuitNowPayload(str) {
           })
         });
 
-        if (!res.ok) throw new Error('Gagal simpan resit');
         const data = await res.json();
-        const receiptUrl = `${window.location.origin}/resit/${data.id}`;
+        if (!res.ok) {
+          setReceiptVerifyStatus('error', `❌ ${data.error || 'Pengesahan resit gagal. Sila semak semula resit anda.'}`);
+          return;
+        }
 
-        const msg = buildWhatsAppMessage(receiptUrl);
-        closeQrPaymentModal();
-        window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+        setReceiptVerifyStatus('success', '✅ Resit disahkan! Membuka WhatsApp untuk menghantar pesanan...');
+        const receiptUrl = `${window.location.origin}/resit/${data.id}`;
+        const msg = buildWhatsAppMessage(receiptUrl, data.referenceId || "");
+        setTimeout(() => {
+          closeQrPaymentModal();
+          window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+        }, 500);
       } catch (err) {
         console.error(err);
-        alert("Gagal menyimpan resit. Sila cuba lagi.");
+        setReceiptVerifyStatus('error', '❌ Ralat sambungan semasa menyemak resit. Sila cuba lagi.');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>✅ Hantar Pesanan & Resit ke WhatsApp</span>`;
+        btn.innerHTML = `<span>✅ Sahkan Resit & Hantar ke WhatsApp</span>`;
       }
     }
 
@@ -1858,16 +1897,17 @@ function isDuitNowPayload(str) {
       // QR fields
       document.getElementById('admin-qr-payload').value = settings.qrPayload || "";
       document.getElementById('admin-qr-image').value = settings.qrImage || "";
+      document.getElementById('admin-qr-recipient').value = settings.qrRecipientName || "";
       const qrPrev = document.getElementById('admin-qr-preview');
       const qrStatus = document.getElementById('admin-qr-status');
       if (isDuitNowPayload(settings.qrPayload)) {
         qrPrev.src = settings.qrImage || generateQrDataUrl(settings.qrPayload.trim());
         qrPrev.classList.remove('hidden');
-        qrStatus.textContent = "✅ DuitNow QR Auto-Amount aktif!";
+        qrStatus.textContent = "✅ DuitNow QR aktif!";
       } else if (settings.qrImage) {
         qrPrev.src = settings.qrImage;
         qrPrev.classList.remove('hidden');
-        qrStatus.textContent = "ℹ️ QR Statik disimpan (muat naik semula gambar QR atau tampal kod EMVCo untuk Auto-Amount).";
+        qrStatus.textContent = "✅ Gambar QR disimpan dan sedia digunakan.";
       } else {
         qrPrev.classList.add('hidden');
         qrStatus.textContent = "Belum ada QR dimuat naik.";
@@ -1988,13 +2028,10 @@ function isDuitNowPayload(str) {
           const decodedData = await decodeQrFromImage(img);
           if (isDuitNowPayload(decodedData)) {
             document.getElementById('admin-qr-payload').value = decodedData;
-            statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Klik Simpan untuk aktifkan Auto-Lock.";
-          } else if (decodedData) {
-            document.getElementById('admin-qr-payload').value = "";
-            statusEl.textContent = `⚠️ QR dibaca (${decodedData.slice(0, 24)}...) tetapi bukan format DuitNow EMVCo (000201/000202).`;
+            statusEl.textContent = "✅ Kod DuitNow EMVCo berjaya dikesan! Klik Simpan.";
           } else {
             document.getElementById('admin-qr-payload').value = "";
-            statusEl.textContent = "⚠️ Kod EMVCo gagal dibaca dari gambar ini. Sila imbas QR guna QR Scanner & tampal kod 000201... di bawah.";
+            statusEl.textContent = "✅ Gambar QR dimuat naik. Klik Simpan untuk guna.";
           }
         };
         img.src = e.target.result;
@@ -2005,18 +2042,20 @@ function isDuitNowPayload(str) {
     async function saveAdminQr() {
       const payload = document.getElementById('admin-qr-payload').value.trim();
       const qrImage = document.getElementById('admin-qr-image').value;
+      const qrRecipientName = document.getElementById('admin-qr-recipient').value.trim();
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminSessionPin },
         body: JSON.stringify({
           qrPayload: payload,
-          qrImage: qrImage
+          qrImage: qrImage,
+          qrRecipientName: qrRecipientName
         })
       });
       if (res.ok) {
         await loadDataFromAPI();
         openAdminDashboard();
-        showToast(isDuitNowPayload(payload) ? "DuitNow QR Auto-Lock berjaya disimpan!" : "DuitNow QR berjaya disimpan!");
+        showToast("Tetapan DuitNow QR & Semakan Resit berjaya disimpan!");
       }
     }
 
