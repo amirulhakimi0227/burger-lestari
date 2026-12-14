@@ -818,7 +818,7 @@ function isDuitNowPayload(str) {
         if (isNaN(len) || i + 4 + len > clean.length) return null;
         const val = clean.substring(i + 4, i + 4 + len);
         if (tag === '63') break; // Buang CRC lama
-        if (tag !== '54') {
+       if (tag !== '54' && tag !== '82') {
           tags.push({ tag, val });
         }
         i += 4 + len;
@@ -828,15 +828,11 @@ function isDuitNowPayload(str) {
       const updatedTags = [];
       let amountInserted = false;
 
-    for (const t of tags) {
-        if (t.tag === '01') {
-          updatedTags.push({ tag: '01', val: '12' });
-        } else {
-          updatedTags.push(t);
-          if (t.tag === '53' && !amountInserted) {
-            updatedTags.push({ tag: '54', val: amountStr });
-            amountInserted = true;
-          }
+   for (const t of tags) {
+        updatedTags.push(t);
+        if (t.tag === '53' && !amountInserted) {
+          updatedTags.push({ tag: '54', val: amountStr });
+          amountInserted = true;
         }
       }
 
