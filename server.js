@@ -268,7 +268,7 @@ async function verifyReceiptWithGemini(receiptDataUrl) {
   }
   const mimeType = match[1];
   const base64Data = match[2];
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
   const nowMYT = new Date().toLocaleString('en-GB', {
     timeZone: 'Asia/Kuala_Lumpur',
