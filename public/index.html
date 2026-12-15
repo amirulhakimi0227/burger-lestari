@@ -89,6 +89,7 @@
         <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-stone-300">
           <a href="#menu" class="hover:text-flame transition">Menu</a>
           <a href="#promo" class="hover:text-flame transition">Promo RM10</a>
+          <button type="button" onclick="openSupportWhatsApp()" class="hover:text-green-400 transition">💬 Bantuan</button>
         </nav>
 
         <!-- Right Actions -->
@@ -117,6 +118,7 @@
     <div id="mobile-menu" class="hidden md:hidden bg-surface border-t border-white/10 px-4 pt-3 pb-5 space-y-2">
       <a href="#menu" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-stone-200 hover:bg-white/5 font-medium">Menu Burger</a>
       <a href="#promo" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-stone-200 hover:bg-white/5 font-medium">Promo 3 Burger RM10</a>
+      <button type="button" onclick="toggleMobileMenu(); openSupportWhatsApp()" class="w-full text-left block py-2.5 px-3 rounded-lg text-green-400 hover:bg-white/5 font-medium">💬 Ada Masalah? Hubungi WhatsApp</button>
     </div>
   </header>
 
@@ -274,6 +276,7 @@
       <div class="flex items-center gap-5">
         <a href="#menu" class="hover:text-flame transition">Menu</a>
         <a href="#promo" class="hover:text-flame transition">Promo RM10</a>
+        <button type="button" onclick="openSupportWhatsApp()" class="hover:text-green-400 transition">💬 Bantuan WhatsApp</button>
         <button onclick="openAdminLogin()" class="text-stone-600 hover:text-flame transition text-xs font-semibold">⚙️ Admin</button>
       </div>
     </div>
@@ -441,7 +444,7 @@
         <span id="cart-total" class="text-flame text-xl">RM0.00</span>
       </div>
 
-      <input id="cust-name" type="text" placeholder="Nama Anda (Contoh: Fitriyah Amanina)" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-flame" />
+      <input id="cust-name" type="text" placeholder="Nama Anda (Contoh: Ali)" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-flame" />
       
       <div>
         <select id="cust-method" onchange="handleMethodChange()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-flame"></select>
@@ -1849,7 +1852,12 @@
         overlay.classList.add('hidden');
       }
     }
-
+    
+    function openSupportWhatsApp() {
+      const msg = encodeURIComponent("Halo Burger Lestari, saya menghadapi masalah / ingin bertanya mengenai pesanan saya.");
+      window.open(`https://wa.me/${settings.whatsapp}?text=${msg}`, '_blank');
+    }
+    
     function toggleMobileMenu() {
       document.getElementById('mobile-menu').classList.toggle('hidden');
     }
